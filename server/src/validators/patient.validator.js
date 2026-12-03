@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const idParam = z.object({
     id: z.string().uuid("Format UUID invalide")
-});
+}).strict();
 
 export const patientSchema = z.object({
     fullName: z.string()
@@ -32,13 +32,13 @@ export const patientSchema = z.object({
         .trim()
         .max(200, "L'adresse ne peut pas dépasser 200 caractères.")
         .nullish()
-});
+}).strict();
 
 export const listPatientsQuery = z.object({
     search: z.string().trim().max(100).optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(10),
-});
+}).strict();
 
 // export const listPatientsSchema = z.object({
 //     page: z.string().optional().transform((val) => val ? parseInt(val, 10) : 1),

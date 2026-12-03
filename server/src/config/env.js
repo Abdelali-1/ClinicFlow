@@ -5,6 +5,7 @@ export const env = {
     jwtSecret: process.env.JWT_SECRET,
     jwtExpiration: process.env.JWT_EXPIRATION,
     clientUrl: process.env.CLIENT_URL,
+    landingUrl: process.env.LANDING_URL,
 }
 
 if(!env.databaseUrl || !env.jwtSecret){
