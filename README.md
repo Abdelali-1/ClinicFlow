@@ -30,3 +30,23 @@ npm i axios react-router-dom
 npm install @mui/material @emotion/react @emotion/styled
 npm install @mui/icons-material
 npm install @mui/x-data-grid
+
+# landing 
+npm create vite@latest landing -- --template react
+cd landing
+npm install
+
+npm i react-router-dom framer-motion zod@3
+npm i @mui/material @mui/icons-material @emotion/react @emotion/styled
+
+# new "ink and cobalt" theme
+npm i @fontsource-variable/bricolage-grotesque @fontsource-variable/instrument-sans
+
+# or the first theme (teal and serif)
+npm i @fontsource-variable/fraunces @fontsource-variable/plus-jakarta-sans
+npm i express-rate-limit
+
+npm ls @mui/material                 # check the MUI version
+npm ls react-router-dom framer-motion zod
+npm outdated                         # list packages with updates
+npm run lint                         # if ESLint is set up by Vite
