@@ -408,7 +408,10 @@ export default function Appointments() {
                                     <TableCell>{a.patientName}</TableCell>
 
                                     <TableCell>{a.reason}</TableCell>
-
+                                    <TableCell>
+                                    {a.patientName}
+                                    {a.source === "online" && <Chip size="small" color="info" label="En ligne" sx={{ ml: 1 }} />}
+                                    </TableCell>
                                     <TableCell>
                                         <FormControl size="small" sx={{ minWidth: 125 }}>
                                             <Select

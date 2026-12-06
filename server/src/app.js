@@ -9,6 +9,7 @@ import authRoutes from './routes/auth.route.js';
 import patientRoute from './routes/patient.route.js';
 import appointmentRoute from './routes/appointment.route.js';
 import dashbaordRoutes from './routes/dashboard.routes.js';
+import publicRoutes from './routes/public.route.js';
 import { notFound,errorHandler } from './middleware/error.js';
 import { allowed, requiredAllowedOrigin } from './middleware/origin.js';
 
@@ -24,7 +25,7 @@ app.use(cors({
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }))
 app.use(morgan('dev'));
 
 app.get('/api/health',(req,res) => res.json({status : "ok"}));
@@ -33,6 +34,7 @@ app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi));
 app.use('/api/patients', patientRoute);
 app.use('/api/appointments', appointmentRoute);
 app.use('/api/dashboard', dashbaordRoutes);
+app.use('/api/public',publicRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
