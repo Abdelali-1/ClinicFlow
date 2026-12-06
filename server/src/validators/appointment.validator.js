@@ -20,7 +20,7 @@ export const appointmentSchema = z.object({
         .trim()
         .max(2000, "Les notes ne peuvent pas dépasser 2000 caractères.")
         .nullish()
-});
+}).strict();
 
 export const listAppointmentQuery = z.object({
     date: z.string()
@@ -33,8 +33,8 @@ export const listAppointmentQuery = z.object({
     patientId: z.string()
         .uuid("Format UUID invalide")
         .optional(),
-});
+}).strict();
 
 export const updateStatusSchema = z.object({
     status: z.enum(STATUSES, "Statut invalide")
-});
+}).strict();

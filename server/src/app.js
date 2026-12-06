@@ -10,12 +10,16 @@ import patientRoute from './routes/patient.route.js';
 import appointmentRoute from './routes/appointment.route.js';
 import dashbaordRoutes from './routes/dashboard.routes.js';
 import { notFound,errorHandler } from './middleware/error.js';
+import { allowed, requiredAllowedOrigin } from './middleware/origin.js';
 
 const app = express();
 
 app.use(helmet());
+
+app.use(requiredAllowedOrigin);
+
 app.use(cors({
-    origin: env.clientUrl,
+    origin: allowed,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
