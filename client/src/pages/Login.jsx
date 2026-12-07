@@ -16,7 +16,6 @@ import {
 } from "@mui/material";
 
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
-import logo from "../assets/logo_flow.webp"
 
 export default function Login(){
     const {user, login} = useAuth();

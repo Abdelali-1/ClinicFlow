@@ -2,7 +2,7 @@ import { Link, NavLink } from "react-router-dom";
 import { AppBar, Box, Button, Container, Toolbar, Typography } from "@mui/material";
 import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 
-const BACKOFFICE = import.meta.env.VITE_BACKOFFICE_URL || "http://localhost:5173/login";
+const BACKOFFICE = import.meta.env.BACKOFFICE_URL || "http://localhost:5173/login";
 
 export default function Navbar() {
   return (
@@ -38,7 +38,7 @@ export default function Navbar() {
               Accueil
             </Button>
             <Button component="a" href="/#services" color="inherit">Services</Button>
-            <Button component="a" href={BACKOFFICE} color="inherit" sx={{ color: "text.secondary" }}>
+            <Button component="a" href={BACKOFFICE} target="_blank" color="inherit" sx={{ color: "text.secondary" }}>
               Espace équipe
             </Button>
           </Box>

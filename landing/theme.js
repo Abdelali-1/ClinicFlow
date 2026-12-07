@@ -41,20 +41,8 @@ export default createTheme({
         root: {
           borderRadius: 10,
           transition: "transform .12s ease, box-shadow .12s ease, background-color .12s ease",
-        },
-        contained: {
-          border: `1.5px solid ${INK}`,
-          boxShadow: `3px 3px 0 ${INK}`,
-          "&:hover": { transform: "translate(-1px,-1px)", boxShadow: `5px 5px 0 ${INK}` },
-          "&:active": { transform: "translate(3px,3px)", boxShadow: `0 0 0 ${INK}` },
-          "&.Mui-disabled": { boxShadow: "none", borderColor: "transparent" },
-        },
-        outlined: {
-          color: INK,
-          border: `1.5px solid ${INK}`,
-          "&:hover": { border: `1.5px solid ${INK}`, backgroundColor: "#D5F25A" },
-        },
-      },
+        }
+      }
     },
 
     MuiPaper: {
