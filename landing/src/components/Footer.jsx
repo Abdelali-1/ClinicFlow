@@ -1,7 +1,7 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Container, Divider, Link, Typography } from "@mui/material";
 
-const BACKOFFICE = import.meta.env.VITE_BACKOFFICE_URL || "http://localhost:5173/login";
+const BACKOFFICE = import.meta.env.BACKOFFICE_URL || "http://localhost:5173/login";
 
 const Col = ({ title, children }) => (
   <Box>
@@ -15,7 +15,7 @@ const Col = ({ title, children }) => (
 export default function Footer() {
   const linkSx = { color: "inherit", textDecoration: "none", "&:hover": { color: "#fff" } };
   return (
-    <Box component="footer" sx={{ bgcolor: "#0b2f32", color: "#fff", mt: 8 }}>
+    <Box component="footer" sx={{ bgcolor: "#0b2f32", color: "#fff", mt: 8}}>
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Box sx={{ display: "grid", gap: 4, gridTemplateColumns: { xs: "1fr", md: "1.4fr 1fr 1fr 1fr" } }}>
           <Box>
@@ -34,7 +34,7 @@ export default function Footer() {
           </Col>
 
           <Col title="Contact">
-            <Link href="tel:+212522000000" sx={linkSx}>0522 00 00 00</Link>
+            <Link href="tel:+212721260770" sx={linkSx}>0721260770</Link>
             <span>Casablanca, Maroc</span>
           </Col>
 

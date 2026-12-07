@@ -5,9 +5,10 @@ export const SLOTS = Array.from({ length: 18 }, (_, i) => {
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 });
 
-export const todayStr = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
+export const todayStr = () => new Date().toISOString().slice(0, 10);
+
 export const maxDateStr = () =>
-  new Date(Date.now() + 90 * 864e5).toLocaleDateString("en-CA");
+  new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
 
 export const bookingSchema = z
   .object({

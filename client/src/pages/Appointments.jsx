@@ -27,6 +27,32 @@ import AddIcon from "@mui/icons-material/Add";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import EventIcon from "@mui/icons-material/Event";
 
+
+
+const pad = (n) => String(n).padStart(2, "0");
+
+// "YYYY-MM-DDTHH:mm" in LOCAL time, the format datetime-local expects
+const toLocalInput = (d) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+const minDateTime = () => toLocalInput(new Date());
+
+const maxDateTime = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 15);
+  return toLocalInput(d);
+};
+
+// opens the calendar when the user clicks anywhere in a date field
+const openPicker = (e) => {
+  try {
+    e.currentTarget.showPicker?.();
+  } catch {
+    /* browser without showPicker: the native icon still works */
+  }
+};
+
+
 const STATUS = [
   { value: "pending", label: "En attente" },
   { value: "confirmed", label: "Confirmé" },
@@ -39,6 +65,11 @@ const emptyForm = {
   notes: "",
   status: "pending"
 };
+
+
+// remember that the user is typing with the keyboard
+const markTyping = (e) => { e.currentTarget.dataset.typing = "1"; };
+const clearTyping = (e) => { delete e.currentTarget.dataset.typing; };
 
 export default function Appointments() {
     const [items, setItems] = useState([]);
@@ -232,19 +263,24 @@ export default function Appointments() {
                         ))}
                     </TextField>
 
-                    <TextField
+                   <TextField
                         label="Date du rendez-vous"
                         type="datetime-local"
                         value={form.appointmentDate}
                         onChange={set("appointmentDate")}
+                        size="small"
                         required
                         fullWidth
-                        size="small"
                         slotProps={{
-                        inputLabel: { shrink: true }
+                            inputLabel: { shrink: true },
+                            htmlInput: {
+                            min: minDateTime(), max: maxDateTime(),
+                            onClick: (e) => { clearTyping(e); openPicker(e); },
+                            onFocus: clearTyping,
+                            onKeyDown: markTyping,
+                            },
                         }}
                     />
-
                     <TextField
                         label="Motif"
                         value={form.reason}

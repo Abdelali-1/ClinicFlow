@@ -191,7 +191,7 @@ export default function Booking() {
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 5, md: 8 } }}>
+    <Container maxWidth="md" >
       <Typography
         variant="overline"
         sx={{
@@ -337,10 +337,17 @@ export default function Booking() {
           aria-hidden="true"
           sx={{
             position: "absolute",
-            left: "-10000px",
-            width: 1,
-            height: 1,
+            top: 0,
+            left: 0,
+            width: "1px",
+            height: "1px",
+            margin: "-1px",
+            padding: 0,
             overflow: "hidden",
+            clipPath: "inset(50%)",
+            whiteSpace: "nowrap",
+            border: 0,
+            opacity: 0,
             pointerEvents: "none",
           }}
         >
