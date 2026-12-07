@@ -16,6 +16,43 @@ import {
 
 import CloseIcon from "@mui/icons-material/Close";
 
+const todayStr = () => {
+  const d = new Date();
+  return d.toISOString().slice(0, 10);
+};
+
+// opens the calendar when the user clicks anywhere in a date field
+const openPicker = (e) => {
+  try {
+    e.currentTarget.showPicker?.();
+  } catch {
+    /* browser without showPicker: the native icon still works */
+  }
+};
+
+// remember that the user is typing with the keyboard
+const markTyping = (e) => { e.currentTarget.dataset.typing = "1"; };
+const clearTyping = (e) => { delete e.currentTarget.dataset.typing; };
+
+// closes the calendar only when a full, real date was picked from the calendar
+const closePickerWhenDone = (e) => {
+  const el = e.target;
+  const typed = el.dataset.typing === "1";
+  delete el.dataset.typing;
+  if (typed) return; // keyboard typing: never close
+
+  const v = el.value; // empty until year, month AND day are all set
+  const d = new Date(`${v}T00:00:00Z`);
+  const complete =
+    /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+    !Number.isNaN(d.getTime()) &&
+    d.toISOString().slice(0, 10) === v &&
+    Number(v.slice(0, 4)) >= 1900;
+
+  if (complete) setTimeout(() => el.blur(), 0); // after React applies the value
+};
+
+
 export default function PatientForm({patient, onClose, onSaved}){
     const  [form, setForm] = useState({
         fullName: patient?.fullName || '',
@@ -118,17 +155,27 @@ export default function PatientForm({patient, onClose, onSaved}){
                                 required
                                 fullWidth
                                 />
-                            <TextField 
+                            <TextField
                                 label="Date de naissance"
                                 type="date"
                                 value={form.birthDate}
-                                onChange={set("birthDate")}
+                                onChange={(e) => {
+                                    set("birthDate")(e);
+                                    closePickerWhenDone(e);
+                                }}
+                                autoComplete="bday"
                                 required
                                 fullWidth
                                 slotProps={{
-                                    inputLabel:{shrink:true}
+                                    inputLabel: { shrink: true },
+                                    htmlInput: {
+                                    max: todayStr(),
+                                    onClick: (e) => { clearTyping(e); openPicker(e); },
+                                    onFocus: clearTyping,
+                                    onKeyDown: markTyping,
+                                    },
                                 }}
-                                />
+                            />
                             <TextField 
                                 label="Address"
                                 value={form.address}

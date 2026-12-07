@@ -4,7 +4,8 @@ import { useAuth } from "../context/AuthContext.jsx";
 
 import {
   AppBar, Toolbar, Typography, Button, Box, Drawer, List, ListItemButton,
-  ListItemIcon, ListItemText, IconButton, Avatar, useMediaQuery, useTheme,
+  ListItemIcon, ListItemText, IconButton, Avatar, Divider, Dialog, DialogTitle,
+  DialogContent, DialogContentText, DialogActions, useMediaQuery, useTheme,
 } from "@mui/material";
 
 import MenuIcon from "@mui/icons-material/Menu";
@@ -12,28 +13,53 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
 import EventIcon from "@mui/icons-material/Event";
 import LogoutIcon from "@mui/icons-material/Logout";
+import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 
-const DRAWER_WIDTH = 240;
-
+const DRAWER_WIDTH = 256;
 const ROLE_LABEL = { admin: "Administrateur", staff: "Personnel" };
 
+const NAV = [
+  { label: "Tableau de bord", path: "/", icon: <DashboardIcon /> },
+  { label: "Patients", path: "/patients", icon: <PeopleIcon /> },
+  { label: "Rendez-vous", path: "/appointments", icon: <EventIcon /> },
+];
+
 export default function Layout({ children }) {
-  const { user, logOut } = useAuth();
+  const auth = useAuth();
+  const { user } = auth;
+  const doLogout = auth.logOut ?? auth.logout; // works with either name
+
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
-  const navItems = [
-    { label: "Tableau de bord", path: "/", icon: <DashboardIcon /> },
-    { label: "Patients", path: "/patients", icon: <PeopleIcon /> },
-    { label: "Rendez-vous", path: "/appointments", icon: <EventIcon /> },
-  ];
+  const confirmLogout = () => {
+    setLogoutOpen(false);
+    doLogout();
+  };
 
   const sidebar = (
-    <Box sx={{ width: DRAWER_WIDTH }}>
-      <Toolbar />
-      <List sx={{ p: 2 }}>
-        {navItems.map((item) => (
+    <Box sx={{ width: DRAWER_WIDTH, height: "100%", display: "flex", flexDirection: "column", bgcolor: "#fff" }}>
+      {/* logo */}
+      <Box sx={{ height: 72, px: 3, display: "flex", alignItems: "center", gap: 1.25 }}>
+        <Box
+          sx={{
+            width: 36, height: 36, borderRadius: 2, bgcolor: "primary.main", color: "#fff",
+            display: "grid", placeItems: "center",
+          }}
+        >
+          <LocalHospitalIcon fontSize="small" />
+        </Box>
+        <Typography variant="h5" sx={{ color: "text.primary", fontWeight: 800 }}>
+          ClinicFlow
+        </Typography>
+      </Box>
+
+      <Divider />
+
+      <List sx={{ px: 2 }}>
+        {NAV.map((item) => (
           <ListItemButton
             key={item.path}
             component={NavLink}
@@ -41,21 +67,48 @@ export default function Layout({ children }) {
             end={item.path === "/"}
             onClick={() => setMobileOpen(false)}
             sx={{
-              borderRadius: 2,
-              mb: 1,
+              borderRadius: 2.5,
+              mb: 0.75,
+              py: 1.2,
+              color: "text.primary",
+              "& .MuiListItemIcon-root": { color: "text.secondary" },
+              "&:hover": { backgroundColor: "primary.light" },
               "&.active": {
                 backgroundColor: "primary.main",
-                color: "white",
+                color: "#fff",
                 "&:hover": { backgroundColor: "primary.dark" },
-                "& .MuiListItemIcon-root": { color: "white" },
+                "& .MuiListItemIcon-root": { color: "#fff" },
               },
             }}
           >
-            <ListItemIcon>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.label} />
+            <ListItemIcon sx={{ minWidth: 42 }}>{item.icon}</ListItemIcon>
+            <ListItemText primary={item.label} slotProps={{ primary: { fontWeight: 700 } }} />
           </ListItemButton>
         ))}
       </List>
+
+      <Box sx={{ flexGrow: 1 }} />
+
+      {/* user card */}
+      <Box
+        sx={{
+          m: 2, p: 1.75, borderRadius: 3, bgcolor: "#F3F5FB",
+          border: "1px solid", borderColor: "divider",
+          display: "flex", alignItems: "center", gap: 1.5,
+        }}
+      >
+        <Avatar sx={{ bgcolor: "primary.main", color: "#fff", fontWeight: 800 }}>
+          {user?.fullName?.[0]?.toUpperCase()}
+        </Avatar>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography noWrap sx={{ color: "text.primary", fontWeight: 700, fontSize: 14 }}>
+            {user?.fullName}
+          </Typography>
+          <Typography noWrap sx={{ color: "text.secondary", fontSize: 12 }}>
+            {ROLE_LABEL[user?.role] || user?.role}
+          </Typography>
+        </Box>
+      </Box>
     </Box>
   );
 
@@ -66,8 +119,12 @@ export default function Layout({ children }) {
         position="fixed"
         elevation={0}
         sx={{
-          zIndex: theme.zIndex.drawer + 1,
-          backgroundColor: "white",
+          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          ml: { md: `${DRAWER_WIDTH}px` },
+          height: 73,
+          boxSizing: "border-box",
+          bgcolor: "rgba(238,241,247,.92)",
+          backdropFilter: "blur(10px)",
           color: "text.primary",
           borderBottom: "1px solid",
           borderColor: "divider",
@@ -75,54 +132,19 @@ export default function Layout({ children }) {
       >
         <Toolbar sx={{ minHeight: 72 }}>
           {isMobile && (
-            <IconButton
-                onClick={() => setMobileOpen((prev) => !prev)}
-                edge="start"
-                sx={{ mr: 2 }}
-            >
-                <MenuIcon />
+            <IconButton onClick={() => setMobileOpen((prev) => !prev)} edge="start" sx={{ mr: 1.5 }}>
+              <MenuIcon />
             </IconButton>
           )}
 
-          <Typography variant="h5" fontWeight="bold" color="primary">
-            ClinicFlow
-          </Typography>
-
           <Box sx={{ flexGrow: 1 }} />
 
-          {/* USER (bigger) */}
-         <Box>
-            <Typography
-                variant="subtitle2"
-                fontWeight={700}
-                sx={{
-                    maxWidth: { xs: 90, sm: 140 },
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap"
-                }}
-            >
-                {user?.fullName}
-            </Typography>
-
-            {!isMobile && (
-                <Typography variant="body2" color="text.secondary">
-                    {ROLE_LABEL[user?.role] || user?.role}
-                </Typography>
-            )}
-        </Box>
-
           <Button
+            variant="outlined"
             color="inherit"
-            size="large"
             startIcon={<LogoutIcon />}
-            onClick={() => {
-                const confirmed = window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?");
-                if(confirmed){
-                    logOut();
-                }
-            }}
-            sx={{ "& .MuiButton-startIcon": { mr: isMobile ? 0 : 1 } }}
+            onClick={() => setLogoutOpen(true)}
+            sx={{ "& .MuiButton-startIcon": { mr: isMobile ? 0 : 1 }, minWidth: isMobile ? 44 : undefined }}
           >
             {!isMobile && "Déconnexion"}
           </Button>
@@ -136,7 +158,7 @@ export default function Layout({ children }) {
           sx={{
             width: DRAWER_WIDTH,
             flexShrink: 0,
-            "& .MuiDrawer-paper": { width: DRAWER_WIDTH, boxSizing: "border-box" },
+            "& .MuiDrawer-paper": { width: DRAWER_WIDTH, boxSizing: "border-box", bgcolor: "#fff" },
           }}
         >
           {sidebar}
@@ -150,15 +172,52 @@ export default function Layout({ children }) {
           open={mobileOpen}
           onClose={() => setMobileOpen(false)}
           ModalProps={{ keepMounted: true }}
+          sx={{ "& .MuiDrawer-paper": { bgcolor: "#fff" } }}
         >
           {sidebar}
         </Drawer>
       )}
 
-      {/* MAIN CONTENT */}
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 9, minWidth: 0 }}>
+      {/* CONTENT */}
+      <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, mt: 9, minWidth: 0 }}>
         {children}
       </Box>
+
+      {/* LOGOUT POPUP */}
+      <Dialog
+        open={logoutOpen}
+        onClose={() => setLogoutOpen(false)}
+        maxWidth="xs"
+        fullWidth
+        aria-labelledby="logout-title"
+      >
+        <DialogTitle id="logout-title" sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Box
+            sx={{
+              width: 40, height: 40, borderRadius: 2, bgcolor: "error.light", color: "error.main",
+              display: "grid", placeItems: "center",
+            }}
+          >
+            <LogoutIcon />
+          </Box>
+          Se déconnecter ?
+        </DialogTitle>
+
+        <DialogContent>
+          <DialogContentText>
+            Vous allez quitter votre session. Vous devrez vous reconnecter pour accéder à ClinicFlow.
+          </DialogContentText>
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setLogoutOpen(false)} color="inherit" variant="outlined">
+            Annuler
+          </Button>
+          <Button onClick={confirmLogout} color="error" variant="contained" autoFocus>
+            Se déconnecter
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

@@ -34,8 +34,7 @@ const HOURS = [
 
 const FACTS = [
   ["2 min", "pour remplir le formulaire"],
-  ["0 appel", "tout se fait en ligne"],
-  ["SMS", "rappel si vous l’acceptez"],
+  ["24 h", "pour confirmer votre rendez-vous"],
 ];
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.09 } } };
@@ -125,9 +124,9 @@ export default function Home() {
                   <PhoneOutlinedIcon />
                   <Box>
                     <Typography variant="caption" sx={{ opacity: 0.8, display: "block" }}>Urgence, appelez le</Typography>
-                    <Typography component="a" href="tel:+212522000000" fontWeight={800}
+                    <Typography component="a" href="tel:+212721260770" fontWeight={800}
                       sx={{ color: "#fff", textDecoration: "none", fontSize: 18 }}>
-                      0522 00 00 00
+                      0721260770
                     </Typography>
                   </Box>
                 </Box>

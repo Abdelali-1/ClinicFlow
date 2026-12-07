@@ -34,7 +34,7 @@ export default function Footer() {
           </Col>
 
           <Col title="Contact">
-            <Link href="tel:+212522000000" sx={linkSx}>0522 00 00 00</Link>
+            <Link href="tel:+212721260770" sx={linkSx}>0721260770</Link>
             <span>Casablanca, Maroc</span>
           </Col>
 
