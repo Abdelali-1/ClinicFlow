@@ -1,5 +1,5 @@
-CREATE EXTENSION IF NOT EXISTS "pgcrypto"; --- for generating UUIDs
-CREATE EXTENSION IF NOT EXISTS "pg_trgm"; -- fast ilike search  
+CREATE EXTENSION IF NOT EXISTS "pgcrypto" ; 
+CREATE EXTENSION IF NOT EXISTS "pg_trgm" ; 
 
 
 CREATE TYPE user_role AS ENUM ('admin', 'staff');
@@ -34,7 +34,7 @@ CREATE TABLE appointments(
     notes TEXT,
     created_by uuid REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE audit_logs (
