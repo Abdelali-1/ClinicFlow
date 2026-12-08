@@ -50,3 +50,37 @@ npm ls @mui/material                 # check the MUI version
 npm ls react-router-dom framer-motion zod
 npm outdated                         # list packages with updates
 npm run lint                         # if ESLint is set up by Vite
+
+# deploy
+
+We'll use this setup:
+
+Vercel
+
+React landing page and back-office frontend
+
+Frontend
+
+#############################################
+
+Render
+
+Node.js / Express API
+
+Backend
+
+#############################################
+
+Neon
+
+PostgreSQL database
+
+Database
+
+#############################################
+
+npm i -g neon@latest && neon login
+neon init -y --org-id org-withered-poetry-48336465 --project-id restless-cherry-70642230 --branch production --services postgres
+neon env pull --service postgres
+set "DATABASE_URL=postgresql://neondb_owner:YOUR_NEW_PASSWORD@ep-fancy-art-bjc7k90y.c-3.eu-west-2.aws.neon.tech/ClinicFLow?sslmode=verify-full"
+node -e "const u=new URL(process.env.DATABASE_URL); console.log(u.host, u.pathname, 'pw length', u.password.length)"
