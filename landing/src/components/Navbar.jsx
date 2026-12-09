@@ -1,6 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
 import { AppBar, Box, Button, Container, Toolbar, Typography } from "@mui/material";
-import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 
 const BACKOFFICE = import.meta.env.BACKOFFICE_URL || "http://localhost:5173/login";
 
@@ -20,9 +19,12 @@ export default function Navbar() {
       <Container maxWidth="lg">
         <Toolbar disableGutters sx={{ minHeight: 72, gap: 1 }}>
           <Box component={Link} to="/" sx={{ display: "flex", alignItems: "center", gap: 1, textDecoration: "none" }}>
-            <Box sx={{ width: 36, height: 36, borderRadius: 2, bgcolor: "primary.main", color: "#fff", display: "grid", placeItems: "center" }}>
-              <LocalHospitalIcon fontSize="small" />
-            </Box>
+            <Box
+              component="img"
+              src="/favicon.svg"
+              alt="Logo ClinicFlow"
+              sx={{ width: 36, height: 36, borderRadius: 2 }}
+            />
             <Typography sx={{ fontFamily: "'Fraunces Variable', serif", fontSize: 24, fontWeight: 700, color: "primary.main" }}>
               ClinicFlow
             </Typography>

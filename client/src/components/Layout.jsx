@@ -13,7 +13,6 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
 import EventIcon from "@mui/icons-material/Event";
 import LogoutIcon from "@mui/icons-material/Logout";
-import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 
 const DRAWER_WIDTH = 256;
 const ROLE_LABEL = { admin: "Administrateur", staff: "Personnel" };
@@ -49,7 +48,12 @@ export default function Layout({ children }) {
             display: "grid", placeItems: "center",
           }}
         >
-          <LocalHospitalIcon fontSize="small" />
+          <Box
+            component="img"
+            src="/favicon.svg"
+            alt="Logo ClinicFlow"
+            sx={{ width: 36, height: 36, borderRadius: 2 }}
+          />
         </Box>
         <Typography variant="h5" sx={{ color: "text.primary", fontWeight: 800 }}>
           ClinicFlow

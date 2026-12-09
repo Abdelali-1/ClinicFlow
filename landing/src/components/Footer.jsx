@@ -19,9 +19,17 @@ export default function Footer() {
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Box sx={{ display: "grid", gap: 4, gridTemplateColumns: { xs: "1fr", md: "1.4fr 1fr 1fr 1fr" } }}>
           <Box>
-            <Typography sx={{ fontFamily: "'Fraunces Variable', serif", fontSize: 26, fontWeight: 700 }}>
-              ClinicFlow
-            </Typography>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Box
+                component="img"
+                src="/favicon.svg"
+                alt="Logo ClinicFlow"
+                sx={{ width: 36, height: 36, borderRadius: 2 }}
+              />
+              <Typography sx={{ fontFamily: "'Fraunces Variable', serif", fontSize: 26, fontWeight: 700 }}>
+                ClinicFlow
+              </Typography>
+            </Box>
             <Typography sx={{ mt: 1, maxWidth: 320, color: "rgba(255,255,255,.7)", fontSize: 14 }}>
               Une clinique à taille humaine. Demandez votre rendez-vous en ligne, nous nous occupons du reste.
             </Typography>

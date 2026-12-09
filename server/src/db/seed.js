@@ -32,7 +32,7 @@ const run = async() =>{
             ['Fatima Zahra', 'BE234567', '0600000002', '1985-11-03', 'Rabat'],
             ['Karim Bennani', 'CD345678', '0600000003', '2000-01-25', null],
             ['Salma Idrissi', 'EF456789', '0600000004', '1978-07-30', 'Marrakech'],
-            ['Hamza Tazi', 'GH567890', '0600000005', '1995-09-18', 'Tanger'],
+            ['Hamza Tazi', 'GH567890', '0600000005', '1995-09-18', 'Tanger']
         ];
 
         const patientIds = [];
@@ -52,7 +52,7 @@ const run = async() =>{
             [1, 2, 10, 0, 'confirmed', 'X-ray', 0],
             [2, -2, 16, 0, 'confirmed', 'Consultation', 1],
             [3, 0, 16, 30, 'pending', 'Headache', 2],
-            [4, 3, 8, 30, 'cancelled', 'Check-up', 0],
+            [4, 3, 8, 30, 'cancelled', 'Check-up', 0]
         ];
         for (const [pi, day, h, m, status, reason, ui] of appts) {
             await client.query(

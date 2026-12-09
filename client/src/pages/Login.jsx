@@ -15,8 +15,6 @@ import {
   CircularProgress
 } from "@mui/material";
 
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
-
 export default function Login(){
     const {user, login} = useAuth();
     const navigate = useNavigate();
@@ -60,9 +58,11 @@ export default function Login(){
                 <CardContent sx={{p: 4}}>
                     <Stack spacing={2.5} alignItems="center">
                         <Box sx={{ display :"flex", flexDirection:"column" ,alignItems:"center",justifyContent:"center"}}>
-                        <LockOutlinedIcon
-                            color="primary"
-                            sx={{ fontSize: 45 }}
+                        <Box
+                            component="img"
+                            src="/favicon.svg"
+                            alt="Logo ClinicFlow"
+                            sx={{ width: 64, height: 64, borderRadius: 2.5, mb: 1 }}
                             />
 
                         <Typography variant="h5" fontWeight="bold">

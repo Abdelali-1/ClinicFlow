@@ -55,19 +55,12 @@ npm run lint                         # if ESLint is set up by Vite
 
 We'll use this setup:
 
-Vercel
-
-React landing page and back-office frontend
-
-Frontend
-
-#############################################
-
-Render
-
-Node.js / Express API
-
-Backend
+# Cloudflare
+    React landing page and back-office frontend
+    Frontend
+    #############################################
+    Node.js / Express API
+    Backend
 
 #############################################
 
