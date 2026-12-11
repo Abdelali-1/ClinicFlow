@@ -1,0 +1,11 @@
+{
+  "name": "clinicflow-api",
+  "main": "src/server.js",
+  "keep_vars": true,
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "ec94dc5889e649a0b19518e7f127f482" }
+  ]
+}
