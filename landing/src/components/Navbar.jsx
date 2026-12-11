@@ -1,7 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import { AppBar, Box, Button, Container, Toolbar, Typography } from "@mui/material";
 
-const BACKOFFICE = import.meta.env.BACKOFFICE_URL || "http://localhost:5173/login";
+const BACKOFFICE = import.meta.env.BACKOFFICE_URL || "http://clinicflow-admin-1tb.pages.dev";
 
 export default function Navbar() {
   return (
