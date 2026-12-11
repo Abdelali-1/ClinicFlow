@@ -1,7 +1,7 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Container, Divider, Link, Typography } from "@mui/material";
 
-const BACKOFFICE = import.meta.env.BACKOFFICE_URL || "http://localhost:5173/login";
+const BACKOFFICE = import.meta.env.BACKOFFICE_URL || "http://clinicflow-admin-1tb.pages.dev";
 
 const Col = ({ title, children }) => (
   <Box>
