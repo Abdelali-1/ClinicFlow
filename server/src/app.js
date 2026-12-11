@@ -1,7 +1,6 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import morgan from 'morgan';
 import authRoutes from './routes/auth.route.js';
 import patientRoute from './routes/patient.route.js';
 import appointmentRoute from './routes/appointment.route.js';
@@ -24,8 +23,7 @@ app.use(cors({
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-app.use(express.json({ limit: '100kb' }))
-app.use(morgan('dev'));
+app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health',(req,res) => res.json({status : "ok"}));
 app.use('/api/auth', authRoutes);
