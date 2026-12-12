@@ -59,7 +59,12 @@ export default function PatientDetails(){
                 const [patientResponse, appointmentsResponse] =
                 await Promise.all([
                     api.get(`/patients/${id}`),
-                    api.get("/appointments", {params: { patientId: id }})
+                    api.get("/appointments", {
+                        params: {
+                            patientId: id,
+                            _ts: Date.now()
+                        }
+                    })
                 ]);
 
                 if (!active) return;

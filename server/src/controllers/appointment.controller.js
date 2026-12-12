@@ -6,7 +6,15 @@ export const create = asyncHandler(async (req, res) => {
 });
 
 export const list = asyncHandler(async (req, res) => {
-  res.json({items: await srv.list(req.validated.query)});
+  res.set({
+    "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+    "Pragma": "no-cache",
+    "Expires": "0",
+  });
+
+  res.json({
+    items: await srv.list(req.validated.query),
+  });
 });
 
 export const updateStatus = asyncHandler(async (req, res) => {

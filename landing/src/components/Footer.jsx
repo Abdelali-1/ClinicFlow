@@ -1,7 +1,9 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Container, Divider, Link, Typography } from "@mui/material";
 
-const BACKOFFICE = import.meta.env.BACKOFFICE_URL || "http://clinicflow-admin-1tb.pages.dev";
+const BACKOFFICE =
+  import.meta.env.VITE_BACKOFFICE_URL ||
+  "https://clinicflow-admin-1tb.pages.dev/login";
 
 const Col = ({ title, children }) => (
   <Box>
@@ -49,7 +51,7 @@ export default function Footer() {
           <Col title="Liens">
             <Link component={RouterLink} to="/rendez-vous" sx={linkSx}>Prendre rendez-vous</Link>
             <Link href="/#services" sx={linkSx}>Nos services</Link>
-            <Link href={BACKOFFICE} sx={linkSx}>Espace équipe</Link>
+            <Link href={BACKOFFICE} target="_blank" sx={linkSx}>Espace équipe</Link>
           </Col>
         </Box>
 

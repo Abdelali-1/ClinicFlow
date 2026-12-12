@@ -12,6 +12,12 @@ api.interceptors.request.use((cfg) => {
         cfg.headers.Authorization = `Bearer ${token}`;
     }
 
+    if (cfg.method?.toLowerCase() === 'get') {
+        cfg.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
+        cfg.headers.Pragma = 'no-cache';
+        cfg.headers.Expires = '0';
+    }
+
     return cfg;
 });
 

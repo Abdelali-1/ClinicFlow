@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-
 import {
   Alert,
   Box,
@@ -14,8 +13,21 @@ import {
   Typography,
 } from "@mui/material";
 
-import { SLOTS, bookingSchema, maxDateStr, todayStr } from "../validation.js";
+import {
+  bookingSchema,
+  maxDateStr,
+  todayStr,
+  getAvailableSlots,
+} from "../validation.js";
 import { mapServerErrors, sendRequest, toPayload } from "../api.js";
+
+const getWeekday = (date) => {
+  if (!date) return null;
+
+  const [year, month, day] = date.split("-").map(Number);
+
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+};
 
 // opens the calendar when the user clicks anywhere in a date field
 const openPicker = (e) => {
@@ -191,7 +203,7 @@ export default function Booking() {
   };
 
   return (
-    <Container maxWidth="md" >
+    <Container maxWidth="md">
       <Typography
         variant="overline"
         sx={{
@@ -284,6 +296,29 @@ export default function Booking() {
               {...props("date")}
               label="Date souhaitée *"
               type="date"
+              required
+              onChange={(e) => {
+                const date = e.target.value;
+                const weekday = getWeekday(date);
+                const slots = getAvailableSlots(date);
+
+                setValues((prev) => ({
+                  ...prev,
+                  date,
+                  time: slots.includes(prev.time) ? prev.time : "",
+                }));
+
+                setErrors((prev) => ({
+                  ...prev,
+                  date:
+                    weekday === 0
+                      ? "La clinique est fermée le dimanche."
+                      : undefined,
+                  time: undefined,
+                }));
+
+                setServerError("");
+              }}
               slotProps={{
                 inputLabel: { shrink: true },
                 htmlInput: {
@@ -298,15 +333,26 @@ export default function Booking() {
               {...props("time")}
               label="Heure *"
               select
+              required
+              disabled={
+                !values.date || getAvailableSlots(values.date).length === 0
+              }
               slotProps={{
                 inputLabel: { shrink: true },
                 select: { displayEmpty: true },
               }}
             >
               <MenuItem value="" disabled>
-                Choisir une heure
+                {!values.date
+                  ? "Choisir d'abord une date"
+                  : getWeekday(values.date) === 0
+                    ? "Clinique fermée le dimanche"
+                    : getWeekday(values.date) === 6
+                      ? "Créneaux disponibles : 09h00 – 12h30"
+                      : "Créneaux disponibles : 09h00 – 17h30"}
               </MenuItem>
-              {SLOTS.map((slot) => (
+
+              {getAvailableSlots(values.date).map((slot) => (
                 <MenuItem key={slot} value={slot}>
                   {slot}
                 </MenuItem>

@@ -1,38 +1,56 @@
 import pg from "pg";
-import { env as cfEnv } from "cloudflare:workers";
 
 // return date column as YYYY-MM-DD instead of 2023-06-20T00:00:00.000Z
 pg.types.setTypeParser(1082, (value) => value);
 
 let _pool;
 
-// the pool is created on the first request, not when the file loads
-function getPool() {
+async function getPool() {
   if (!_pool) {
+    let connectionString = process.env.DATABASE_URL;
+
+    try {
+      const { env: cfEnv } = await import("cloudflare:workers");
+      connectionString = cfEnv.HYPERDRIVE.connectionString;
+    } catch (err) {
+      const isNodeWithoutCloudflare =
+        err?.code === "ERR_UNSUPPORTED_ESM_URL_SCHEME" ||
+        err?.code === "MODULE_NOT_FOUND";
+
+      if (!isNodeWithoutCloudflare) throw err;
+      if (!connectionString) {
+        throw new Error("DATABASE_URL is required outside Cloudflare Workers.");
+      }
+    }
+
     _pool = new pg.Pool({
-      connectionString: cfEnv.HYPERDRIVE.connectionString,
+      connectionString,
       maxUses: 1,
     });
   }
   return _pool;
 }
 
-// keeps `import { pool }` working in your other files
 export const pool = new Proxy(
   {},
   {
     get(_, prop) {
-      const p = getPool();
-      const value = p[prop];
-      return typeof value === "function" ? value.bind(p) : value;
+      return async (...args) => {
+        const p = await getPool();
+        const value = p[prop];
+
+        if (typeof value !== "function") return value;
+        return value.apply(p, args);
+      };
     },
   },
 );
 
-export const query = (text, params) => getPool().query(text, params);
+export const query = async (text, params) =>
+  (await getPool()).query(text, params);
 
 export async function withTransaction(callback) {
-  const client = await getPool().connect();
+  const client = await (await getPool()).connect();
   try {
     await client.query("BEGIN");
     const result = await callback(client);

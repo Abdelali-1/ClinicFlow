@@ -1,11 +1,11 @@
-import {useCallback, useEffect, useState} from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import api ,{errMsg} from "../api/client.js";
+import api, { errMsg } from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import PatientForm from "../components/PatientForm";
 
 import {
-  Chip, 
+  Chip,
   Tooltip,
   Snackbar,
   Box,
@@ -23,7 +23,12 @@ import {
   Alert,
   CircularProgress,
   IconButton,
-  InputAdornment
+  InputAdornment,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
@@ -32,256 +37,311 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import SearchIcon from "@mui/icons-material/Search";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 
-export default function Patients(){
-    const {user} = useAuth();
-    const navigate = useNavigate();
-    const [data, setData] = useState({
-        items:[], total :0, totalPages : 1
+export default function Patients() {
+  const [patientToDelete, setPatientToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const loadRequestRef = useRef(0);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [data, setData] = useState({
+    items: [],
+    total: 0,
+    totalPages: 1,
+  });
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [editing, setEditing] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+  /**
+   * snackbar
+   */
+  const showSnackbar = (message, severity = "success") => {
+    setSnackbar({
+      open: true,
+      message,
+      severity,
     });
-    const [search, setSearch] = useState('');
-    const [page, setPage] = useState(1);
-    const [editing, setEditing] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [snackbar, setSnackbar] = useState({
-        open: false,
-        message: "",
-        severity: "success"
-    });
-     /**
-     * snackbar 
-     */
-    const showSnackbar = (message, severity = "success") => {
-        setSnackbar({
-            open: true,
-            message,
-            severity
-        });
-    };
-    const load = useCallback(async () => {
-        setLoading(true);
-        try{
-            const {data} = await api.get('/patients', {
-                params: { 
-                    search : search || undefined , 
-                    page, 
-                    limit: 10
-                }
-            });
-            setData(data);
-        }
-        catch(err){
-            showSnackbar(errMsg(err), "error");
-        }
-        finally {
-            setLoading(false);
-        }
-    },[search, page]);
+  };
+  const load = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
 
-    useEffect(() => {
-        const t = setTimeout(() =>{
-            load();
-        },300);
-        return () =>clearTimeout(t); 
-    }, [load]);
+    setLoading(true);
 
-    const handleSaved = async (message) => {
-        setEditing(null);
-        await load();
-        showSnackbar(message,"success");
-    };
+    try {
+      const { data } = await api.get("/patients", {
+        params: {
+          search: search || undefined,
+          page,
+          limit: 10,
+          _ts: Date.now(),
+        },
+      });
 
-    const remove = async (p) => {
-        if(!window.confirm(`Supprimer ${p.fullName} ? Tous ses rendez-vous seront également supprimés.`)) return;
-        try{
-            await api.delete(`/patients/${p.id}`);
-            load();
-            showSnackbar("Patient supprimé avec succès.", "success");
-        }
-        catch(err){
-            showSnackbar(errMsg(err), "error");
-        }
+      // Ignore older requests
+      if (requestId !== loadRequestRef.current) return;
+
+      setData(data);
+    } catch (err) {
+      if (requestId === loadRequestRef.current) {
+        showSnackbar(errMsg(err), "error");
+      }
+    } finally {
+      if (requestId === loadRequestRef.current) {
+        setLoading(false);
+      }
     }
+  }, [search, page]);
 
-    return(
-        <Box>
-            <Stack 
-                direction="row"
-                sx={{mb:3 , justifyContent:"space-between", alignItems:"center"}}
-            >
-                <Typography variant="h4" fontWeight="bold">
-                    patients {data.total}
-                </Typography>
-                <Button 
-                    variant="contained"
-                    startIcon={<AddIcon/>}
-                    onClick={() => setEditing({})}
-                >
-                    Ajouter un patient
-                </Button>
-            </Stack>
-            <TextField 
-                fullWidth
-                placeholder="Rechercher par nom ou cin"
-                value={search}
-                onChange={(e) => {
-                    setSearch(e.target.value)
-                    setPage(1);
-                }}
-                slotProps={{
-                    input: {
-                    startAdornment: (
-                        <InputAdornment position="start">
-                        <SearchIcon color="action" />
-                        </InputAdornment>
-                    )
-                    }
-                }}
-                sx={{mb: 3}}
-            />
-            
-            {loading ? (
-                    <Box sx={{display:"flex", justifyContent:"center", p:5 }}>
-                        <CircularProgress/>
-                    </Box>
-                ) : (
-                    <TableContainer component={Paper} sx={{borderRadius: 2}}>
-                        <Table>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell>Nom complet</TableCell>
-                                    <TableCell>CIN</TableCell>
-                                    <TableCell>Téléphone</TableCell>
-                                    <TableCell>Date de naissance</TableCell>
-                                    <TableCell>Rendez-vous</TableCell>
-                                    <TableCell align="right">Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {data.items.map((p) => (
-                                    <TableRow key={p.id} hover>
+  useEffect(() => {
+    const t = setTimeout(() => {
+      load();
+    }, 300);
+    return () => clearTimeout(t);
+  }, [load]);
 
-                                        <TableCell>{p.fullName}
-                                        </TableCell>
-                                        <TableCell>{p.cin}</TableCell>
-                                        <TableCell>{p.phone}</TableCell>
-                                        <TableCell>{p.birthDate}</TableCell>
-                                        <TableCell>
-                                            {p.appointmentsCount === 0 ? (
-                                                <Chip size="small" variant="outlined" label="Aucun" />
-                                            ) : (
-                                                <Tooltip title={`${p.confirmedCount} confirmé(s) sur ${p.appointmentsCount}`}>
-                                                <Chip
-                                                    size="small"
-                                                    label={`${p.appointmentsCount} RDV`}
-                                                    color={p.confirmedCount > 0 ? "success" : "warning"}
-                                                />
-                                                </Tooltip>
-                                            )}
-                                        </TableCell>
-                                        <TableCell align="right">
-                                            <Stack
-                                                direction="row"
-                                                spacing={1}
-                                                sx={{justifyContent:"flex-end"}}
-                                            >
-                                               
-                                                <IconButton
-                                                    color="success"
-                                                    onClick={() => navigate(`/patients/${p.id}`)}
-                                                    title="view"
-                                                >
-                                                    <VisibilityIcon/>
-                                                </IconButton>
+  const handleSaved = async (message) => {
+    setEditing(null);
+    await load();
+    showSnackbar(message, "success");
+  };
 
-                                                <IconButton
-                                                    color="primary"
-                                                    onClick={() => setEditing(p)}
-                                                    title="Modifier"
-                                                >
-                                                    <EditIcon />
-                                                </IconButton>
-                                                
-                                                {user?.role ==="admin" && (
-                                                    <IconButton
-                                                        color="error"
-                                                        onClick={() => remove(p)}
-                                                        title="Supprimer"
-                                                    >
-                                                        <DeleteIcon/>
-                                                    </IconButton>
-                                                )}
-                                            </Stack>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                                {!data.items.length && (
-                                    <TableRow>
-                                        <TableCell colSpan={5} align="center">
-                                            aucun patient trouvé
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                )}
+  const remove = async () => {
+    if (!patientToDelete) return;
 
-                <Stack
-                    direction="row"
-                    spacing={3}
-                    sx={{mt:3, justifyContent:"space-between", alignItems:"center"}}
-                >
-                    <Button
-                        variant="outlined"
-                        disabled={page <=1 || loading}
-                        onClick={() => setPage((prev) => prev -1)}
-                    >
-                        Précédent
-                    </Button>
-                    
-                    <Typography>
-                        Page {page} / {data.totalPages}
-                    </Typography>
-                    
-                    <Button
-                        variant="outlined"
-                        disabled={page >= data.totalPages || loading}
-                        onClick={() => setPage((prev) => prev + 1)}
-                    >
-                        Suivant
-                    </Button>
-                </Stack>
-                {
-                    editing !== null && (
-                        <PatientForm
-                            patient={editing.id ? editing : null}
-                            onClose={() => setEditing(null)}
-                            onSaved={handleSaved}
-                        />
-                    )
-                }
-            <Snackbar
-                open={snackbar.open}
-                autoHideDuration={4000}
-                onClose={() =>
-                    setSnackbar((prev) => ({ ...prev, open: false }))
-                }
-                anchorOrigin={{
-                    vertical: "bottom",
-                    horizontal: "right"
-                }}
-            >
-                <Alert
-                    severity={snackbar.severity}
-                    variant="filled"
-                    onClose={() =>
-                        setSnackbar((prev) => ({ ...prev, open: false }))
-                    }
-                    sx={{ width: "100%" }}
-                >
-                    {snackbar.message}
-                </Alert>
-            </Snackbar>
+    setDeleting(true);
+
+    try {
+      await api.delete(`/patients/${patientToDelete.id}`);
+
+      setPatientToDelete(null);
+      await load();
+
+      showSnackbar("Patient supprimé avec succès.", "success");
+    } catch (err) {
+      showSnackbar(errMsg(err), "error");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Box>
+      <Stack
+        direction="row"
+        sx={{ mb: 3, justifyContent: "space-between", alignItems: "center" }}
+      >
+        <Typography variant="h4" fontWeight="bold">
+          patients {data.total}
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          onClick={() => setEditing({})}
+        >
+          Ajouter un patient
+        </Button>
+      </Stack>
+      <TextField
+        fullWidth
+        placeholder="Rechercher par nom ou cin"
+        value={search}
+        onChange={(e) => {
+          setSearch(e.target.value);
+          setPage(1);
+        }}
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon color="action" />
+              </InputAdornment>
+            ),
+          },
+        }}
+        sx={{ mb: 3 }}
+      />
+
+      {loading ? (
+        <Box sx={{ display: "flex", justifyContent: "center", p: 5 }}>
+          <CircularProgress />
         </Box>
-    );
+      ) : (
+        <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Nom complet</TableCell>
+                <TableCell>CIN</TableCell>
+                <TableCell>Téléphone</TableCell>
+                <TableCell>Date de naissance</TableCell>
+                <TableCell>Rendez-vous</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {data.items.map((p) => (
+                <TableRow key={p.id} hover>
+                  <TableCell>{p.fullName}</TableCell>
+                  <TableCell>{p.cin}</TableCell>
+                  <TableCell>{p.phone}</TableCell>
+                  <TableCell>{p.birthDate}</TableCell>
+                  <TableCell>
+                    {p.appointmentsCount === 0 ? (
+                      <Chip size="small" variant="outlined" label="Aucun" />
+                    ) : (
+                      <Tooltip
+                        title={`${p.confirmedCount} confirmé(s) sur ${p.appointmentsCount}`}
+                      >
+                        <Chip
+                          size="small"
+                          label={`${p.appointmentsCount} RDV`}
+                          color={p.confirmedCount > 0 ? "success" : "warning"}
+                        />
+                      </Tooltip>
+                    )}
+                  </TableCell>
+                  <TableCell align="right">
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{ justifyContent: "flex-end" }}
+                    >
+                      <IconButton
+                        color="success"
+                        onClick={() => navigate(`/patients/${p.id}`)}
+                        title="view"
+                      >
+                        <VisibilityIcon />
+                      </IconButton>
+
+                      <IconButton
+                        color="primary"
+                        onClick={() => setEditing(p)}
+                        title="Modifier"
+                      >
+                        <EditIcon />
+                      </IconButton>
+
+                      {user?.role === "admin" && (
+                        <IconButton
+                          color="error"
+                          onClick={() => setPatientToDelete(p)}
+                          title="Supprimer"
+                        >
+                          <DeleteIcon />
+                        </IconButton>
+                      )}
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {!data.items.length && (
+                <TableRow>
+                  <TableCell colSpan={5} align="center">
+                    aucun patient trouvé
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+
+      <Stack
+        direction="row"
+        spacing={3}
+        sx={{ mt: 3, justifyContent: "space-between", alignItems: "center" }}
+      >
+        <Button
+          variant="outlined"
+          disabled={page <= 1 || loading}
+          onClick={() => setPage((prev) => prev - 1)}
+        >
+          Précédent
+        </Button>
+
+        <Typography>
+          Page {page} / {data.totalPages}
+        </Typography>
+
+        <Button
+          variant="outlined"
+          disabled={page >= data.totalPages || loading}
+          onClick={() => setPage((prev) => prev + 1)}
+        >
+          Suivant
+        </Button>
+      </Stack>
+      {editing !== null && (
+        <PatientForm
+          patient={editing.id ? editing : null}
+          onClose={() => setEditing(null)}
+          onSaved={handleSaved}
+        />
+      )}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "right",
+        }}
+      >
+        <Alert
+          severity={snackbar.severity}
+          variant="filled"
+          onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+      <Dialog
+        open={Boolean(patientToDelete)}
+        onClose={() => {
+          if (!deleting) setPatientToDelete(null);
+        }}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>Confirmer la suppression</DialogTitle>
+
+        <DialogContent>
+          <DialogContentText>
+            Voulez-vous vraiment supprimer le patient{" "}
+            <strong>{patientToDelete?.fullName}</strong> ?
+            <br />
+            Tous ses rendez-vous seront également supprimés.
+            <br />
+            Cette action est irréversible.
+          </DialogContentText>
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2 }}>
+          <Button
+            onClick={() => setPatientToDelete(null)}
+            disabled={deleting}
+            color="inherit"
+          >
+            Annuler
+          </Button>
+
+          <Button
+            onClick={remove}
+            color="error"
+            variant="contained"
+            disabled={deleting}
+          >
+            {deleting ? "Suppression..." : "Supprimer"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
 }
