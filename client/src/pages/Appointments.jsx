@@ -278,8 +278,13 @@ export default function Appointments() {
         );
       }
 
-      // Reload appointments from the server
-      await load();
+      setItems((prev) =>
+        prev.map((appointment) =>
+          appointment.id === id
+            ? { ...appointment, status: updated.status }
+            : appointment,
+        ),
+      );
 
       showSnackbar("Statut du rendez-vous mis à jour avec succès.", "success");
     } catch (err) {

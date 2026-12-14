@@ -34,7 +34,7 @@ app.use(express.json({ limit: '100kb' }));
 // <-- never cache API responses (browser, proxy or CDN)
 app.use('/api', (req, res, next) => {
     res.set({
-        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0, s-maxage=0',
         'Pragma': 'no-cache',
         'Expires': '0',
         'Surrogate-Control': 'no-store',

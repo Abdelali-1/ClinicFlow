@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { normalizeMoroccanPhone } from '../utils/phone.js';
 import { optionalText, realDate, text } from '../utils/helpers.validator.js';
+import { isWithinClinicHours } from '../utils/clinic-hours.js';
 
 const patient = z.object({
     fullName: text(2, 120).refine((v) => /^[\p{L}\p{M}' .-]+$/u.test(v), 'Nom invalide'),
