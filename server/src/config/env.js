@@ -12,10 +12,21 @@ export const env = {
     jwtExpiration: process.env.JWT_EXPIRATION,
     clientUrl: process.env.CLIENT_URL,
     landingUrl: process.env.LANDING_URL,
+    emailEnabled: process.env.EMAIL_ENABLED !== 'false' && process.env.NODE_ENV !== 'test',
+    emailProvider: process.env.EMAIL_PROVIDER || 'brevo',
+    brevoApiKey: process.env.BREVO_API_KEY,
+    mailFrom: process.env.MAIL_FROM,
+    mailFromName: process.env.MAIL_FROM_NAME || 'ClinicFlow',
+    adminNotifyEmails: (process.env.ADMIN_NOTIFY_EMAIL || '').split(',').map((s) => s.trim()).filter(Boolean),
+    clinicName: process.env.CLINIC_NAME || 'ClinicFlow',
 }
 
 if(!env.databaseUrl || !env.jwtSecret){
     throw new Error(
         `Missing required environment variables for ${nodeEnv}. Check .env.${nodeEnv} or .env`
     );
+}
+
+if (env.emailProvider === 'brevo' && !(env.brevoApiKey && env.mailFrom)) {
+  throw new Error('Missing BREVO_API_KEY or MAIL_FROM in .env');
 }

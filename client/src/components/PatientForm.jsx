@@ -57,6 +57,7 @@ export default function PatientForm({patient, onClose, onSaved}){
     const  [form, setForm] = useState({
         fullName: patient?.fullName || '',
         cin: patient?.cin || '',
+        email: patient?.email || '',
         phone: patient?.phone || '',
         birthDate: patient?.birthDate || '',
         address: patient?.address || '',
@@ -86,7 +87,7 @@ export default function PatientForm({patient, onClose, onSaved}){
     const submit = async (e)=> {
         e.preventDefault()
         setLoading(true);
-        const payload = {...form, address: form.address || ''};
+        const payload = {...form, email: form.email || '', address: form.address || ''};
         try{
             if (patient?.id) {
                 await api.put(`/patients/${patient.id}`, payload);
@@ -118,9 +119,21 @@ export default function PatientForm({patient, onClose, onSaved}){
                 }
             }}
             fullWidth
+            PaperProps={{
+                sx: {
+                    maxHeight: "90vh",
+                    display: "flex",
+                    overflow: "hidden",
+                }
+            }}
             maxWidth="sm">
-                <form onSubmit={submit}>
-                    <DialogTitle>
+                <form onSubmit={submit}  style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        minHeight: 0,
+                        overflow: "hidden",
+                    }}>
+                    <DialogTitle sx={{ flexShrink: 0 }}>
                        <Stack 
                             direction="row"
                             sx={{alignItems: "center", justifyContent:"space-between"}}
@@ -156,6 +169,13 @@ export default function PatientForm({patient, onClose, onSaved}){
                                 fullWidth
                                 />
                             <TextField
+                                label="Email (optionnel)"
+                                type="email"
+                                value={form.email}
+                                onChange={set("email")}
+                                fullWidth
+                            />
+                            <TextField
                                 label="Date de naissance"
                                 type="date"
                                 value={form.birthDate}
@@ -187,7 +207,7 @@ export default function PatientForm({patient, onClose, onSaved}){
                         </Stack>
                     </DialogContent>
 
-                    <DialogActions sx={{p:3}}>
+                    <DialogActions x={{ p: 3, flexShrink: 0 }}>
                         <Button
                             onClick={onClose}
                             color="inherit"
