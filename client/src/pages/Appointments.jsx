@@ -26,61 +26,101 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
+  ClickAwayListener,
+  Tooltip,
+  IconButton,
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import EventIcon from "@mui/icons-material/Event";
-import Tooltip from "@mui/material/Tooltip";
-import IconButton from "@mui/material/IconButton";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import ClickAwayListener from "@mui/material/ClickAwayListener";
-const isClinicTimeAllowed = (value) => {
-  if (!value) return false;
 
-  const [datePart, timePart] = value.split("T");
-  if (!datePart || !timePart) return false;
+// --------------------------------------------------
+// Helpers
+// --------------------------------------------------
 
-  const [year, month, day] = datePart.split("-").map(Number);
-  const [hours, minutes] = timePart.split(":").map(Number);
+const pad = (n) => String(n).padStart(2, "0");
 
-  const weekday = new Date(year, month - 1, day).getDay();
-  const totalMinutes = hours * 60 + minutes;
+const toLocalDate = (date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
-  // Sunday is closed
+const minDate = () => toLocalDate(new Date());
+
+const maxDate = () => {
+  const date = new Date();
+  date.setDate(date.getDate() + 15);
+  return toLocalDate(date);
+};
+
+const getWeekday = (date) => {
+  if (!date) return -1;
+
+  const [year, month, day] = date.split("-").map(Number);
+
+  return new Date(year, month - 1, day).getDay();
+};
+
+// Generate available slots every 30 minutes.
+const getAvailableSlots = (date) => {
+  if (!date) return [];
+
+  const weekday = getWeekday(date);
+
+  // Sunday is closed.
+  if (weekday === 0) return [];
+
+  // Saturday closes at 13:00.
+  // Monday-Friday close at 18:00.
+  const closingTime = weekday === 6 ? 13 * 60 : 18 * 60;
+
+  const slots = [];
+
+  for (let minutes = 9 * 60; minutes < closingTime; minutes += 30) {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    const time = `${pad(hours)}:${pad(remainingMinutes)}`;
+
+    const slotDate = new Date(`${date}T${time}:00`);
+
+    // Hide past slots, including earlier slots today.
+    if (slotDate.getTime() > Date.now()) {
+      slots.push(time);
+    }
+  }
+
+  return slots;
+};
+
+// Validate selected date and time.
+const isClinicTimeAllowed = (date, time) => {
+  if (!date || !time) return false;
+
+  const weekday = getWeekday(date);
+
+  // Sunday is closed.
   if (weekday === 0) return false;
 
-  // Saturday: 09:00–13:00
+  const [hours, minutes] = time.split(":").map(Number);
+
+  // Only 00 or 30 minutes are allowed.
+  if (![0, 30].includes(minutes)) return false;
+
+  const totalMinutes = hours * 60 + minutes;
+
+  // Saturday: 09:00–12:30.
   if (weekday === 6) {
     return totalMinutes >= 540 && totalMinutes < 780;
   }
 
-  // Monday–Friday: 09:00–18:00
+  // Monday-Friday: 09:00–17:30.
   return totalMinutes >= 540 && totalMinutes < 1080;
 };
 
-const pad = (n) => String(n).padStart(2, "0");
-
-// "YYYY-MM-DDTHH:mm" in LOCAL time, the format datetime-local expects
-const toLocalInput = (d) =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-
-const minDateTime = () => toLocalInput(new Date());
-
-const maxDateTime = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 15);
-  return toLocalInput(d);
-};
-
-// opens the calendar when the user clicks anywhere in a date field
-const openPicker = (e) => {
-  try {
-    e.currentTarget.showPicker?.();
-  } catch {
-    /* browser without showPicker: the native icon still works */
-  }
-};
+// --------------------------------------------------
+// Constants
+// --------------------------------------------------
 
 const STATUS = [
   { value: "pending", label: "En attente" },
@@ -90,23 +130,22 @@ const STATUS = [
 
 const emptyForm = {
   patientId: "",
-  appointmentDate: "",
+  date: "",
+  time: "",
   reason: "",
   notes: "",
   status: "pending",
 };
 
-// remember that the user is typing with the keyboard
-const markTyping = (e) => {
-  e.currentTarget.dataset.typing = "1";
-};
-const clearTyping = (e) => {
-  delete e.currentTarget.dataset.typing;
-};
+// --------------------------------------------------
+// Component
+// --------------------------------------------------
 
 export default function Appointments() {
   const loadRequestRef = useRef(0);
+  const dateInputRef = useRef(null);
   const [openTooltipId, setOpenTooltipId] = useState(null);
+
   const [items, setItems] = useState([]);
   const [patients, setPatients] = useState([]);
 
@@ -116,11 +155,11 @@ export default function Appointments() {
   });
 
   const [form, setForm] = useState(emptyForm);
+
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Status confirmation dialog
-  const [confirmStatus, setConfirmStatus] = useState(null); // { id, status }
+  const [confirmStatus, setConfirmStatus] = useState(null);
   const [statusUpdating, setStatusUpdating] = useState(false);
 
   const [snackbar, setSnackbar] = useState({
@@ -129,6 +168,10 @@ export default function Appointments() {
     severity: "success",
   });
 
+  // --------------------------------------------------
+  // Snackbar
+  // --------------------------------------------------
+
   const showSnackbar = (message, severity = "success") => {
     setSnackbar({
       open: true,
@@ -136,6 +179,10 @@ export default function Appointments() {
       severity,
     });
   };
+
+  // --------------------------------------------------
+  // Load appointments
+  // --------------------------------------------------
 
   const load = useCallback(
     async ({ silent = false } = {}) => {
@@ -152,7 +199,7 @@ export default function Appointments() {
           },
         });
 
-        // Ignore an older request that finishes late.
+        // Ignore older requests that finish late.
         if (requestId !== loadRequestRef.current) return;
 
         setItems(data.items || []);
@@ -169,13 +216,17 @@ export default function Appointments() {
     [filters],
   );
 
-  // Reload when filters change
   useEffect(() => {
     load();
   }, [load]);
 
+  // --------------------------------------------------
   // Load patients
+  // --------------------------------------------------
+
   useEffect(() => {
+    let active = true;
+
     const loadPatients = async () => {
       try {
         const { data } = await api.get("/patients", {
@@ -185,24 +236,32 @@ export default function Appointments() {
           },
         });
 
-        setPatients(data.items || []);
+        if (active) {
+          setPatients(data.items || []);
+        }
       } catch (err) {
-        showSnackbar(errMsg(err), "error");
+        if (active) {
+          showSnackbar(errMsg(err), "error");
+        }
       }
     };
 
     loadPatients();
 
-    // Refresh when the user returns to this page
     const handleFocus = () => loadPatients();
+
     window.addEventListener("focus", handleFocus);
 
     return () => {
+      active = false;
       window.removeEventListener("focus", handleFocus);
     };
   }, []);
 
-  // Update form fields
+  // --------------------------------------------------
+  // Form helpers
+  // --------------------------------------------------
+
   const set = (key) => (e) => {
     setForm((prev) => ({
       ...prev,
@@ -210,30 +269,60 @@ export default function Appointments() {
     }));
   };
 
+  const handleDateChange = (e) => {
+    const selectedDate = e.target.value;
+
+    setForm((prev) => ({
+      ...prev,
+      date: selectedDate,
+      time: "",
+    }));
+  };
+
+  // --------------------------------------------------
   // Create appointment
+  // --------------------------------------------------
+
   const create = async (e) => {
     e.preventDefault();
 
-    const date = new Date(form.appointmentDate);
-    if (!isClinicTimeAllowed(form.appointmentDate)) {
+    if (!form.patientId) {
+      showSnackbar("Veuillez sélectionner un patient.", "warning");
+      return;
+    }
+
+    if (!form.date || !form.time) {
+      showSnackbar("Veuillez sélectionner une date et une heure.", "warning");
+      return;
+    }
+
+    if (!isClinicTimeAllowed(form.date, form.time)) {
       showSnackbar(
         "Impossible de créer ce rendez-vous : le cabinet est fermé à cette date ou à cette heure.",
         "warning",
       );
       return;
     }
-    if (!form.appointmentDate || Number.isNaN(date.getTime())) {
+
+    const appointmentDate = new Date(`${form.date}T${form.time}:00`);
+
+    if (
+      Number.isNaN(appointmentDate.getTime()) ||
+      appointmentDate.getTime() <= Date.now()
+    ) {
       showSnackbar(
-        "Veuillez saisir une date de rendez-vous valide.",
+        "Veuillez sélectionner une date et une heure futures.",
         "warning",
       );
       return;
     }
 
     const payload = {
-      ...form,
-      appointmentDate: date.toISOString(),
-      notes: form.notes || null,
+      patientId: form.patientId,
+      appointmentDate: appointmentDate.toISOString(),
+      reason: form.reason.trim(),
+      notes: form.notes.trim() || null,
+      status: form.status,
     };
 
     setSaving(true);
@@ -242,7 +331,9 @@ export default function Appointments() {
       await api.post("/appointments", payload);
 
       setForm(emptyForm);
+
       await load();
+
       showSnackbar("Rendez-vous créé avec succès.", "success");
     } catch (err) {
       showSnackbar(errMsg(err), "error");
@@ -251,13 +342,19 @@ export default function Appointments() {
     }
   };
 
-  // Open the confirmation dialog
+  // --------------------------------------------------
+  // Change appointment status
+  // --------------------------------------------------
+
   const handleStatusChange = (appointment, newStatus) => {
     if (newStatus === appointment.status) return;
-    setConfirmStatus({ id: appointment.id, status: newStatus });
+
+    setConfirmStatus({
+      id: appointment.id,
+      status: newStatus,
+    });
   };
 
-  // Confirmed in the dialog: send the change
   const changeStatus = async () => {
     if (!confirmStatus || statusUpdating) return;
 
@@ -266,7 +363,7 @@ export default function Appointments() {
     setStatusUpdating(true);
     setConfirmStatus(null);
 
-    // Invalidate older GET requests
+    // Invalidate older GET requests.
     loadRequestRef.current++;
 
     try {
@@ -299,7 +396,10 @@ export default function Appointments() {
     }
   };
 
-  // Status colors
+  // --------------------------------------------------
+  // Status helpers
+  // --------------------------------------------------
+
   const getStatusColor = (status) => {
     switch (status) {
       case "confirmed":
@@ -312,12 +412,22 @@ export default function Appointments() {
         return "default";
     }
   };
+
   const toggleTooltip = (id) => {
     setOpenTooltipId((current) => (current === id ? null : id));
   };
+
+  // Recalculate slots whenever the selected date changes.
+  const availableSlots = getAvailableSlots(form.date);
+
+  // --------------------------------------------------
+  // Render
+  // --------------------------------------------------
+
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
       {/* Header */}
+
       <Stack direction="row" spacing={1} sx={{ mb: 3, alignItems: "center" }}>
         <EventIcon color="primary" fontSize="large" />
 
@@ -327,6 +437,7 @@ export default function Appointments() {
       </Stack>
 
       {/* Create appointment form */}
+
       <Paper
         component="form"
         onSubmit={create}
@@ -354,6 +465,8 @@ export default function Appointments() {
             gap: 2,
           }}
         >
+          {/* Patient */}
+
           <TextField
             select
             label="Patient"
@@ -370,43 +483,89 @@ export default function Appointments() {
             ))}
           </TextField>
 
+          {/* Date */}
+
           <TextField
             label="Date du rendez-vous"
-            type="datetime-local"
-            value={form.appointmentDate}
-            onChange={(e) => {
-              const value = e.target.value;
-
-              if (value && !isClinicTimeAllowed(value)) {
-                showSnackbar(
-                  "Horaires autorisés : lundi-vendredi 09h-18h, samedi 09h-13h. Dimanche fermé.",
-                  "warning",
-                );
-                return;
+            type="date"
+            value={form.date}
+            inputRef={dateInputRef}
+            onChange={handleDateChange}
+            onClick={() => {
+              try {
+                dateInputRef.current?.showPicker?.();
+              } catch {
+                dateInputRef.current?.focus();
               }
-
-              setForm((prev) => ({
-                ...prev,
-                appointmentDate: value,
-              }));
             }}
             size="small"
             required
             fullWidth
             slotProps={{
-              inputLabel: { shrink: true },
+              inputLabel: {
+                shrink: true,
+              },
               htmlInput: {
-                min: minDateTime(),
-                max: maxDateTime(),
-                onClick: (e) => {
-                  clearTyping(e);
-                  openPicker(e);
-                },
-                onFocus: clearTyping,
-                onKeyDown: markTyping,
+                min: minDate(),
+                max: maxDate(),
               },
             }}
           />
+          {/* Time slots */}
+
+          <TextField
+            select
+            label="Heure du rendez-vous"
+            value={form.time}
+            onChange={set("time")}
+            required
+            fullWidth
+            size="small"
+            disabled={!form.date}
+            slotProps={{
+              inputLabel: {
+                shrink: true,
+              },
+              select: {
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  if (!selected) {
+                    if (!form.date) {
+                      return "Sélectionnez d'abord une date";
+                    }
+
+                    if (availableSlots.length === 0) {
+                      return "Aucun créneau disponible";
+                    }
+
+                    return "Sélectionnez une heure";
+                  }
+
+                  return selected;
+                },
+              },
+            }}
+          >
+            {availableSlots.length === 0 ? (
+              <MenuItem value="" disabled>
+                Aucun créneau disponible
+              </MenuItem>
+            ) : (
+              [
+                <MenuItem key="placeholder" value="" disabled>
+                  Sélectionnez une heure
+                </MenuItem>,
+
+                ...availableSlots.map((time) => (
+                  <MenuItem key={time} value={time}>
+                    {time}
+                  </MenuItem>
+                )),
+              ]
+            )}
+          </TextField>
+
+          {/* Reason */}
 
           <TextField
             label="Motif"
@@ -417,6 +576,8 @@ export default function Appointments() {
             size="small"
           />
 
+          {/* Notes */}
+
           <TextField
             label="Notes (optionnelles)"
             value={form.notes}
@@ -425,9 +586,11 @@ export default function Appointments() {
             size="small"
           />
 
+          {/* Status */}
+
           <TextField
             select
-            label="Status"
+            label="Statut"
             value={form.status}
             onChange={set("status")}
             fullWidth
@@ -439,6 +602,8 @@ export default function Appointments() {
               </MenuItem>
             ))}
           </TextField>
+
+          {/* Submit */}
 
           <Button
             type="submit"
@@ -453,6 +618,7 @@ export default function Appointments() {
       </Paper>
 
       {/* Filters */}
+
       <Paper
         elevation={0}
         sx={{
@@ -532,6 +698,7 @@ export default function Appointments() {
       </Paper>
 
       {/* Appointments table */}
+
       <TableContainer
         component={Paper}
         elevation={0}
@@ -571,6 +738,7 @@ export default function Appointments() {
 
                     <TableCell>
                       {a.patientName}
+
                       {a.source === "online" && (
                         <Chip
                           size="small"
@@ -625,7 +793,6 @@ export default function Appointments() {
                             open={openTooltipId === a.id}
                             onOpen={() => setOpenTooltipId(a.id)}
                             onClose={() => setOpenTooltipId(null)}
-                            disableHoverListener={false}
                           >
                             <IconButton
                               size="small"
@@ -697,6 +864,7 @@ export default function Appointments() {
       </TableContainer>
 
       {/* Status confirmation dialog */}
+
       <Dialog
         open={Boolean(confirmStatus)}
         onClose={() => {
@@ -712,7 +880,7 @@ export default function Appointments() {
             Voulez-vous vraiment modifier le statut du rendez-vous en{" "}
             <strong>
               {STATUS.find((s) => s.value === confirmStatus?.status)?.label}
-            </strong>{" "}
+            </strong>
             ?
           </DialogContentText>
         </DialogContent>
@@ -741,6 +909,7 @@ export default function Appointments() {
       </Dialog>
 
       {/* Snackbar */}
+
       <Snackbar
         open={snackbar.open}
         autoHideDuration={4000}
