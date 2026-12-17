@@ -1,7 +1,7 @@
 import { query, withTransaction } from "../config/db.js";
 import { AppError } from "../utils/AppErrors.js";
 
-const COLS = `id, full_name AS "fullName", cin, phone, birth_date AS "birthDate",
+const COLS = `id, full_name AS "fullName", cin, phone, email, birth_date AS "birthDate",
               address, created_at AS "createdAt"`;
 
 const LIST_COLS = `${COLS},

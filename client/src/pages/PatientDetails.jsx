@@ -35,6 +35,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PersonIcon from "@mui/icons-material/Person";
 import EventIcon from "@mui/icons-material/Event";
 import PhoneIcon from "@mui/icons-material/Phone";
+import EmailIcon from "@mui/icons-material/Email";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
@@ -273,6 +274,11 @@ export default function PatientDetails() {
                 label: "Téléphone",
                 value: patient.phone,
                 icon: <PhoneIcon fontSize="small" />,
+              },
+              {
+                label: "email",
+                value: patient.email,
+                icon: <EmailIcon fontSize="small" />,
               },
               {
                 label: "Date de naissance",

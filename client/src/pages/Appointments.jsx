@@ -1,5 +1,6 @@
 import { useCallback, useState, useEffect, useRef } from "react";
 import api, { errMsg } from "../api/client.js";
+import { useNavigate } from "react-router-dom";
 
 import {
   Snackbar,
@@ -35,7 +36,7 @@ import AddIcon from "@mui/icons-material/Add";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import EventIcon from "@mui/icons-material/Event";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-
+import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 // --------------------------------------------------
 // Helpers
 // --------------------------------------------------
@@ -142,6 +143,7 @@ const emptyForm = {
 // --------------------------------------------------
 
 export default function Appointments() {
+  const navigate = useNavigate();
   const loadRequestRef = useRef(0);
   const dateInputRef = useRef(null);
   const [openTooltipId, setOpenTooltipId] = useState(null);
@@ -737,18 +739,41 @@ export default function Appointments() {
                     </TableCell>
 
                     <TableCell>
-                      {a.patientName}
+                      <Box  sx={{display:"flex", alignItems:"center", gap:1}}>
+                        <Typography
+                          component="button"
+                          onClick={() => navigate(`/patients/${a.patientId}`)}
+                          sx={{
+                            border: 0,
+                            background: "transparent",
+                            padding: 0,
+                            color: "primary.main",
+                            fontSize: "0.875rem",
+                            fontWeight: 600,
+                            cursor: "pointer",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                            "&:hover": {
+                              textDecoration: "underline",
+                              color: "primary.dark",
+                            },
+                          }}
+                        >
+                          {a.patientName}
+                          <OpenInNewRoundedIcon sx={{ fontSize: 15 }} />
+                        </Typography>
 
-                      {a.source === "online" && (
-                        <Chip
-                          size="small"
-                          color="info"
-                          label="En ligne"
-                          sx={{ ml: 1 }}
-                        />
-                      )}
+                        {a.source === "online" && (
+                          <Chip
+                            size="small"
+                            label="En ligne"
+                            color="info"
+                            variant="outlined"
+                          />
+                        )}
+                      </Box>
                     </TableCell>
-
                     <TableCell>{a.reason}</TableCell>
 
                     <TableCell align="center">
