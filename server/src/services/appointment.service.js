@@ -58,13 +58,13 @@ export async function getById(id) {
 // Create appointment
 // --------------------------------------------------
 
+
 export async function create(d, userId) {
   const date = d.appointmentDate.toISOString();
 
   const appointmentId = await withTransaction(async (client) => {
     await lockPatient(client, d.patientId);
 
-    // Check conflicts when creating an already confirmed appointment.
     if (d.status === "confirmed") {
       await assertNoConflit(client, d.patientId, date);
     }
@@ -82,18 +82,54 @@ export async function create(d, userId) {
         VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING id
       `,
-      [d.patientId, date, d.status, d.reason, d.notes ?? null, userId],
+      [
+        d.patientId,
+        date,
+        d.status,
+        d.reason,
+        d.notes ?? null,
+        userId,
+      ],
     );
 
     if (!rows[0]) {
-      throw new AppError(500, "Échec de la création du rendez-vous.");
+      throw new AppError(
+        500,
+        "Échec de la création du rendez-vous.",
+      );
     }
 
-    return rows[0].id;
+    const id = rows[0].id;
+
+    // If created as confirmed, cancel other pending
+    // appointments for this patient on the same Casablanca day.
+    if (d.status === "confirmed") {
+      await client.query(
+        `
+          UPDATE appointments
+          SET
+            status = 'cancelled',
+            updated_at = NOW()
+          WHERE patient_id = $1
+            AND id <> $2
+            AND status = 'pending'
+            AND deleted_at IS NULL
+            AND (
+              appointment_date AT TIME ZONE 'Africa/Casablanca'
+            )::date = (
+              $3::timestamptz AT TIME ZONE 'Africa/Casablanca'
+            )::date
+        `,
+        [d.patientId, id, date],
+      );
+    }
+
+    return id;
   });
 
   return getById(appointmentId);
 }
+
 
 // --------------------------------------------------
 // List appointments

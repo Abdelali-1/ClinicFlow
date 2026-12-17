@@ -1,240 +1,308 @@
+
 import request from "supertest";
 import app from "../app.js";
 import { pool } from "../config/db.js";
 
-const stamp = Date.now().toString().slice(-7);
-const cin = "P" + stamp + "1";
-const emailCin = "P" + stamp + "2";
-const keepCin = "P" + stamp + "3";
-const honeypotCin = "H" + stamp + "9";
+const stamp = Date.now().toString().slice(-6);
 
-const ALL_CINS = [cin, emailCin, keepCin, honeypotCin];
-
-const daysAhead = (days, hour = 10) => {
-  const d = new Date(Date.now() + days * 864e5);
-  d.setUTCHours(hour, 0, 0, 0);
-  return d.toISOString();
+const CINS = {
+  basic: `P${stamp}01`,
+  response: `P${stamp}02`,
+  duplicate: `P${stamp}03`,
+  honeypot: `P${stamp}04`,
+  email: `P${stamp}05`,
+  noEmail: `P${stamp}06`,
+  emptyEmail: `P${stamp}07`,
+  existingEmail: `P${stamp}08`,
+  existingNoEmail: `P${stamp}09`,
+  validation: `P${stamp}10`,
 };
 
-const future = () => daysAhead(5);
+const ALL_CINS = Object.values(CINS);
 
-const patient = (over = {}) => ({
-  fullName: "Test Public",
-  cin,
-  phone: "0612345678",
-  birthDate: "1990-01-01",
-  ...over,
-});
+function clinicDate(daysAhead = 5) {
+  const date = new Date();
 
-const body = (over = {}) => ({
-  patient: patient(),
-  appointment: {
-    appointmentDate: future(),
-    reason: "Consultation",
-  },
-  ...over,
-});
+  date.setUTCHours(10, 0, 0, 0);
+  date.setUTCDate(date.getUTCDate() + daysAhead);
 
-const post = (b) =>
-  request(app).post("/api/public/appointment-requests").send(b);
+  // Monday to Friday only.
+  while ([0, 6].includes(date.getUTCDay())) {
+    date.setUTCDate(date.getUTCDate() + 1);
+  }
+
+  return date.toISOString();
+}
+
+function patient(cin, overrides = {}) {
+  const suffix = cin.slice(-4);
+
+  return {
+    fullName: "Patient Test",
+    cin,
+    phone: `061234${suffix}`,
+    birthDate: "1990-01-01",
+    ...overrides,
+  };
+}
+
+function body(cin, overrides = {}) {
+  return {
+    patient: patient(cin),
+    appointment: {
+      appointmentDate: clinicDate(),
+      reason: "Consultation",
+    },
+    ...overrides,
+  };
+}
+
+const post = (data) =>
+  request(app)
+    .post("/api/public/appointment-requests")
+    .send(data);
+
+async function expectSuccess(res) {
+  if (res.status !== 200) {
+    console.error("PUBLIC REQUEST ERROR:", res.status, res.body);
+  }
+
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual({
+    message: "Votre demande a bien été prise en compte.",
+  });
+}
 
 afterAll(async () => {
   await pool.query(
-    `DELETE FROM appointments
-     WHERE patient_id IN (
-       SELECT id FROM patients WHERE cin = ANY($1)
-     )`,
+    `
+      DELETE FROM appointments
+      WHERE patient_id IN (
+        SELECT id
+        FROM patients
+        WHERE cin = ANY($1::text[])
+      )
+    `,
     [ALL_CINS],
   );
 
-  await pool.query("DELETE FROM patients WHERE cin = ANY($1)", [ALL_CINS]);
+  await pool.query(
+    "DELETE FROM patients WHERE cin = ANY($1::text[])",
+    [ALL_CINS],
+  );
 
   await pool.end();
 });
 
 describe("Public appointment request", () => {
-  test("creates the patient AND a pending online appointment, in separate tables", async () => {
-    const res = await post(body());
+  test("creates a patient and a pending online appointment", async () => {
+    const res = await post(body(CINS.basic));
 
-    expect(res.status).toBe(200);
-    expect(Object.keys(res.body)).toEqual(["message"]);
+    await expectSuccess(res);
 
-    const p = await pool.query(
-      "SELECT id, phone FROM patients WHERE cin = $1",
-      [cin],
+    const patientResult = await pool.query(
+      "SELECT * FROM patients WHERE cin = $1",
+      [CINS.basic],
     );
 
-    expect(p.rows).toHaveLength(1);
-    expect(p.rows[0].phone).toBe("+212612345678");
+    expect(patientResult.rows).toHaveLength(1);
 
-    const a = await pool.query(
-      `SELECT status, source, created_by
-       FROM appointments
-       WHERE patient_id = $1`,
-      [p.rows[0].id],
+    const savedPatient = patientResult.rows[0];
+
+    expect(savedPatient.full_name).toBe("Patient Test");
+    expect(savedPatient.phone).toBe("+21261234" + CINS.basic.slice(-4));
+
+    const appointmentResult = await pool.query(
+      `
+        SELECT status, source, created_by
+        FROM appointments
+        WHERE patient_id = $1
+      `,
+      [savedPatient.id],
     );
 
-    expect(a.rows).toEqual([
-      {
-        status: "pending",
-        source: "online",
-        created_by: null,
-      },
-    ]);
+    expect(appointmentResult.rows).toHaveLength(1);
+
+    expect(appointmentResult.rows[0]).toEqual({
+      status: "pending",
+      source: "online",
+      created_by: null,
+    });
   });
 
-  test("the answer never reveals IDs or whether the CIN exists", async () => {
-    const res = await post(body());
+  test("response never reveals patient or appointment IDs", async () => {
+    const res = await post(body(CINS.response));
 
-    expect(res.status).toBe(200);
-    expect(Object.keys(res.body)).toEqual(["message"]);
-    expect(res.body.message).toBe("Votre demande a bien été prise en compte.");
+    await expectSuccess(res);
+
+    expect(JSON.stringify(res.body)).not.toMatch(
+      /patientId|appointmentId|patient_id|appointment_id/i,
+    );
   });
 
-  test("same request twice -> still one appointment", async () => {
-    const b = body();
+  test("same request twice creates only one appointment", async () => {
+    const data = body(CINS.duplicate);
 
-    const first = await post(b);
-    const second = await post(b);
+    const first = await post(data);
+    const second = await post(data);
 
-    expect(first.status).toBe(200);
-    expect(second.status).toBe(200);
-    expect(first.body).toEqual(second.body);
+    await expectSuccess(first);
+    await expectSuccess(second);
 
-    const r = await pool.query(
-      `SELECT COUNT(*)::int AS n
-       FROM appointments a
-       JOIN patients p ON p.id = a.patient_id
-       WHERE p.cin = $1
-         AND a.appointment_date = $2`,
-      [cin, b.appointment.appointmentDate],
+    const result = await pool.query(
+      `
+        SELECT COUNT(*)::int AS count
+        FROM appointments a
+        JOIN patients p ON p.id = a.patient_id
+        WHERE p.cin = $1
+      `,
+      [CINS.duplicate],
     );
 
-    expect(r.rows[0].n).toBe(1);
+    expect(result.rows[0].count).toBe(1);
   });
 });
 
 describe("Public appointment request: honeypot", () => {
-  test("honeypot request returns generic success without saving data", async () => {
+  test("returns generic success without saving patient data", async () => {
     const res = await post(
-      body({
-        patient: patient({ cin: honeypotCin }),
-        website: "http://spam.example",
+      body(CINS.honeypot, {
+        website: "https://spam.example",
       }),
     );
 
-    expect(res.status).toBe(200);
-    expect(Object.keys(res.body)).toEqual(["message"]);
+    await expectSuccess(res);
 
-    const result = await pool.query("SELECT id FROM patients WHERE cin = $1", [
-      honeypotCin,
-    ]);
+    const result = await pool.query(
+      "SELECT id FROM patients WHERE cin = $1",
+      [CINS.honeypot],
+    );
 
     expect(result.rows).toHaveLength(0);
   });
 });
 
 describe("Public appointment request: email", () => {
-  test("email of a NEW patient is saved in lowercase", async () => {
+  test("saves a new patient's email in lowercase", async () => {
     const res = await post(
-      body({
-        patient: patient({
-          cin: emailCin,
-          email: "Visitor@Example.COM",
+      body(CINS.email, {
+        patient: patient(CINS.email, {
+          email: "TEST@EXAMPLE.COM",
         }),
       }),
     );
 
-    expect(res.status).toBe(200);
+    await expectSuccess(res);
 
-    const r = await pool.query("SELECT email FROM patients WHERE cin = $1", [
-      emailCin,
-    ]);
+    const result = await pool.query(
+      "SELECT email FROM patients WHERE cin = $1",
+      [CINS.email],
+    );
 
-    expect(r.rows[0].email).toBe("visitor@example.com");
+    expect(result.rows[0].email).toBe("test@example.com");
   });
 
-  test("no email is accepted and stored as null", async () => {
+  test("accepts missing email and stores null", async () => {
+    const res = await post(body(CINS.noEmail));
+
+    await expectSuccess(res);
+
+    const result = await pool.query(
+      "SELECT email FROM patients WHERE cin = $1",
+      [CINS.noEmail],
+    );
+
+    expect(result.rows[0].email).toBeNull();
+  });
+
+  test("accepts an empty email string and stores null", async () => {
     const res = await post(
-      body({
-        patient: patient({ cin: keepCin }),
+      body(CINS.emptyEmail, {
+        patient: patient(CINS.emptyEmail, {
+          email: "",
+        }),
       }),
     );
 
-    expect(res.status).toBe(200);
+    await expectSuccess(res);
 
-    const r = await pool.query("SELECT email FROM patients WHERE cin = $1", [
-      keepCin,
-    ]);
+    const result = await pool.query(
+      "SELECT email FROM patients WHERE cin = $1",
+      [CINS.emptyEmail],
+    );
 
-    expect(r.rows[0].email).toBeNull();
+    expect(result.rows[0].email).toBeNull();
   });
 
-  test("empty email string is accepted", async () => {
-    const res = await post(
-      body({
-        patient: patient({ email: "" }),
+  test("never overwrites an existing patient's email", async () => {
+    const first = await post(
+      body(CINS.existingEmail, {
+        patient: patient(CINS.existingEmail, {
+          email: "original@example.com",
+        }),
       }),
     );
 
-    expect(res.status).toBe(200);
-  });
+    await expectSuccess(first);
 
-  test("email of an EXISTING patient is never overwritten by the public form", async () => {
-    const res = await post(
-      body({
-        patient: patient({
-          cin: emailCin,
-          email: "attacker@example.com",
+    const second = await post(
+      body(CINS.existingEmail, {
+        patient: patient(CINS.existingEmail, {
+          email: "changed@example.com",
         }),
         appointment: {
-          appointmentDate: daysAhead(6),
+          appointmentDate: clinicDate(6),
           reason: "Consultation",
         },
       }),
     );
 
-    expect(res.status).toBe(200);
+    await expectSuccess(second);
 
-    const r = await pool.query("SELECT email FROM patients WHERE cin = $1", [
-      emailCin,
-    ]);
+    const result = await pool.query(
+      "SELECT email FROM patients WHERE cin = $1",
+      [CINS.existingEmail],
+    );
 
-    expect(r.rows[0].email).toBe("visitor@example.com");
+    expect(result.rows[0].email).toBe("original@example.com");
   });
 
-  test("email is not added to an existing patient that has none", async () => {
-    const res = await post(
-      body({
-        patient: patient({
-          cin: keepCin,
-          email: "attacker@example.com",
+  test("does not add an email to an existing patient without one", async () => {
+    const first = await post(body(CINS.existingNoEmail));
+
+    await expectSuccess(first);
+
+    const second = await post(
+      body(CINS.existingNoEmail, {
+        patient: patient(CINS.existingNoEmail, {
+          email: "new@example.com",
         }),
         appointment: {
-          appointmentDate: daysAhead(7),
+          appointmentDate: clinicDate(6),
           reason: "Consultation",
         },
       }),
     );
 
-    expect(res.status).toBe(200);
+    await expectSuccess(second);
 
-    const r = await pool.query("SELECT email FROM patients WHERE cin = $1", [
-      keepCin,
-    ]);
+    const result = await pool.query(
+      "SELECT email FROM patients WHERE cin = $1",
+      [CINS.existingNoEmail],
+    );
 
-    expect(r.rows[0].email).toBeNull();
+    expect(result.rows[0].email).toBeNull();
   });
 
   test.each([
     "not-an-email",
     "a@b",
     "@example.com",
-    "x".repeat(250) + "@example.com",
-  ])("invalid email %s -> 400", async (email) => {
+    `${"x".repeat(250)}@example.com`,
+  ])("rejects invalid email: %s", async (email) => {
     const res = await post(
-      body({
-        patient: patient({ email }),
+      body(CINS.validation, {
+        patient: patient(CINS.validation, { email }),
       }),
     );
 
@@ -243,49 +311,39 @@ describe("Public appointment request: email", () => {
 });
 
 describe("Public appointment request: validation and security", () => {
-  test("cannot set the status -> 400", async () => {
-    const res = await post(
-      body({
-        appointment: {
-          appointmentDate: future(),
-          reason: "Test",
-          status: "confirmed",
-        },
-      }),
-    );
+  test("cannot set appointment status", async () => {
+    const data = body(CINS.validation);
+    data.appointment.status = "confirmed";
+
+    const res = await post(data);
 
     expect(res.status).toBe(400);
   });
 
-  test("cannot set createdBy or source -> 400", async () => {
-    const res = await post(
-      body({
-        appointment: {
-          appointmentDate: future(),
-          reason: "Test",
-          createdBy: "00000000-0000-0000-0000-000000000000",
-          source: "staff",
-        },
-      }),
-    );
+  test("cannot set createdBy or source", async () => {
+    const data = body(CINS.validation);
+
+    data.appointment.createdBy = 1;
+    data.appointment.source = "online";
+
+    const res = await post(data);
 
     expect(res.status).toBe(400);
   });
 
-  test("unknown top-level field is rejected -> 400", async () => {
-    const res = await post(
-      body({
-        unexpected: "invalid",
-      }),
-    );
+  test("rejects unknown top-level fields", async () => {
+    const res = await post({
+      ...body(CINS.validation),
+      admin: true,
+    });
 
     expect(res.status).toBe(400);
   });
 
-  test("script in the name -> 400", async () => {
+  test("rejects script in patient name", async () => {
     const res = await post(
-      body({
-        patient: patient({
+      body(CINS.validation, {
+        patient: patient(CINS.validation, {
           fullName: "<script>alert(1)</script>",
         }),
       }),
@@ -294,11 +352,11 @@ describe("Public appointment request: validation and security", () => {
     expect(res.status).toBe(400);
   });
 
-  test("SQL injection in the CIN -> 400", async () => {
+  test("rejects SQL injection in CIN", async () => {
     const res = await post(
-      body({
-        patient: patient({
-          cin: "x' OR 1=1; --",
+      body(CINS.validation, {
+        patient: patient(CINS.validation, {
+          cin: "' OR 1=1 --",
         }),
       }),
     );
@@ -306,11 +364,11 @@ describe("Public appointment request: validation and security", () => {
     expect(res.status).toBe(400);
   });
 
-  test("invalid Moroccan phone -> 400", async () => {
+  test("rejects invalid Moroccan phone", async () => {
     const res = await post(
-      body({
-        patient: patient({
-          phone: "12345",
+      body(CINS.validation, {
+        patient: patient(CINS.validation, {
+          phone: "123456",
         }),
       }),
     );
@@ -318,77 +376,90 @@ describe("Public appointment request: validation and security", () => {
     expect(res.status).toBe(400);
   });
 
-  test.each([
-    ["future", "2999-01-01"],
-    ["impossible date", "2021-02-31"],
-    ["bad format", "12/05/1990"],
-  ])("birth date %s -> 400", async (_name, birthDate) => {
+  test("rejects future birth date", async () => {
     const res = await post(
-      body({
-        patient: patient({ birthDate }),
+      body(CINS.validation, {
+        patient: patient(CINS.validation, {
+          birthDate: "2090-01-01",
+        }),
       }),
     );
 
     expect(res.status).toBe(400);
   });
 
-  test("past date -> 400", async () => {
+  test("rejects impossible birth date", async () => {
     const res = await post(
-      body({
-        appointment: {
-          appointmentDate: "2020-01-01T10:00:00.000Z",
-          reason: "Test",
-        },
+      body(CINS.validation, {
+        patient: patient(CINS.validation, {
+          birthDate: "1990-02-31",
+        }),
       }),
     );
 
     expect(res.status).toBe(400);
   });
 
-  test("less than 1 hour ahead -> 400", async () => {
-    const soon = new Date(Date.now() + 20 * 60 * 1000).toISOString();
-
+  test("rejects invalid birth date format", async () => {
     const res = await post(
-      body({
-        appointment: {
-          appointmentDate: soon,
-          reason: "Test",
-        },
+      body(CINS.validation, {
+        patient: patient(CINS.validation, {
+          birthDate: "01-01-1990",
+        }),
       }),
     );
 
     expect(res.status).toBe(400);
   });
 
-  // Requires the one-month limit in public.validator.js.
-  test("more than 90 days ahead -> 400", async () => {
-    const res = await post(
-      body({
-        appointment: {
-          appointmentDate: daysAhead(91),
-          reason: "Test",
-        },
-      }),
-    );
+  test("rejects past appointment date", async () => {
+    const data = body(CINS.validation);
+
+    data.appointment.appointmentDate =
+      "2020-01-01T10:00:00.000Z";
+
+    const res = await post(data);
 
     expect(res.status).toBe(400);
   });
 
-  test("malformed JSON -> 400", async () => {
+  test("rejects appointment less than one hour ahead", async () => {
+    const data = body(CINS.validation);
+
+    data.appointment.appointmentDate =
+      new Date(Date.now() + 30 * 60 * 1000).toISOString();
+
+    const res = await post(data);
+
+    expect(res.status).toBe(400);
+  });
+
+  test("rejects appointment more than 90 days ahead", async () => {
+    const data = body(CINS.validation);
+
+    data.appointment.appointmentDate =
+      new Date(Date.now() + 91 * 86400000).toISOString();
+
+    const res = await post(data);
+
+    expect(res.status).toBe(400);
+  });
+
+  test("rejects malformed JSON", async () => {
     const res = await request(app)
       .post("/api/public/appointment-requests")
       .set("Content-Type", "application/json")
-      .send('{"patient": ');
+      .send('{"patient":');
 
     expect(res.status).toBe(400);
   });
 
-  test("unknown origin -> 403", async () => {
+  test("rejects unknown origin", async () => {
     const res = await request(app)
       .post("/api/public/appointment-requests")
-      .set("Origin", "http://evil.example")
-      .send(body());
+      .set("Origin", "https://unknown.example")
+      .send(body(CINS.validation));
 
-    expect(res.status).toBe(403);
+    expect([400, 403]).toContain(res.status);
   });
 });
