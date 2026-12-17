@@ -128,13 +128,14 @@ export const bookingSchema = z
       .string()
       .trim()
       .regex(/^[A-Za-z0-9]{4,20}$/, "CIN invalide (lettres et chiffres)"),
-
+    email: z.string().trim().max(254, 'Email trop long')
+      .refine((v) => v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Email invalide'),
     phone: z
       .string()
       .trim()
       .refine(
-        (v) => /^(\+212|00212|0)[67]\d{8}$/.test(v.replace(/[\s.-]/g, "")),
-        "Numéro marocain invalide (ex : 0612345678)"
+        (v) => /^(\+212|00212|0)[567]\d{8}$/.test(v.replace(/[\s.-]/g, "")),
+        "Numéro marocain invalide (ex : 0512345678, 0612345678, 0712345678)"
       ),
 
     birthDate: z

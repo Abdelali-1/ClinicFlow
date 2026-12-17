@@ -31,7 +31,10 @@ import {
 import AddIcon from "@mui/icons-material/Add";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import EventIcon from "@mui/icons-material/Event";
-
+import Tooltip from "@mui/material/Tooltip";
+import IconButton from "@mui/material/IconButton";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import ClickAwayListener from "@mui/material/ClickAwayListener";
 const isClinicTimeAllowed = (value) => {
   if (!value) return false;
 
@@ -103,6 +106,7 @@ const clearTyping = (e) => {
 
 export default function Appointments() {
   const loadRequestRef = useRef(0);
+  const [openTooltipId, setOpenTooltipId] = useState(null);
   const [items, setItems] = useState([]);
   const [patients, setPatients] = useState([]);
 
@@ -308,7 +312,9 @@ export default function Appointments() {
         return "default";
     }
   };
-
+  const toggleTooltip = (id) => {
+    setOpenTooltipId((current) => (current === id ? null : id));
+  };
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
       {/* Header */}
@@ -577,42 +583,100 @@ export default function Appointments() {
 
                     <TableCell>{a.reason}</TableCell>
 
-                    <TableCell>
-                      <FormControl size="small" sx={{ minWidth: 125 }}>
-                        <Select
-                          value={a.status}
-                          disabled={statusUpdating}
-                          onChange={(e) =>
-                            handleStatusChange(a, e.target.value)
-                          }
-                          displayEmpty
-                          sx={{
-                            borderRadius: 5,
-                            "& .MuiSelect-select": {
-                              py: 0.5,
-                              px: 1,
-                            },
-                            "& fieldset": {
-                              border: "none",
-                            },
-                            bgcolor: "action.hover",
-                          }}
+                    <TableCell align="center">
+                      {a.status === "cancelled" ? (
+                        <ClickAwayListener
+                          onClickAway={() => setOpenTooltipId(null)}
                         >
-                          {STATUS.map((s) => (
-                            <MenuItem key={s.value} value={s.value}>
-                              <Chip
-                                label={s.label}
-                                color={getStatusColor(s.value)}
-                                size="small"
-                                sx={{
-                                  minWidth: 90,
-                                  fontWeight: 600,
-                                }}
-                              />
-                            </MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
+                          <Tooltip
+                            title="Ce rendez-vous est annulé définitivement. Vous ne pouvez plus modifier son statut."
+                            arrow
+                            placement="top"
+                            open={openTooltipId === `cancelled-${a.id}`}
+                            disableHoverListener
+                            disableFocusListener
+                            disableTouchListener
+                          >
+                            <Chip
+                              label="Annulé"
+                              color="default"
+                              size="small"
+                              variant="outlined"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleTooltip(`cancelled-${a.id}`);
+                              }}
+                              sx={{
+                                minWidth: 90,
+                                fontWeight: 600,
+                                cursor: "pointer",
+                              }}
+                            />
+                          </Tooltip>
+                        </ClickAwayListener>
+                      ) : a.hasConfirmedSameDay && a.status !== "confirmed" ? (
+                        <ClickAwayListener
+                          onClickAway={() => setOpenTooltipId(null)}
+                        >
+                          <Tooltip
+                            title="Ce patient possède déjà un rendez-vous confirmé pour cette journée. Vous ne pouvez pas confirmer un autre rendez-vous."
+                            arrow
+                            placement="top"
+                            open={openTooltipId === a.id}
+                            onOpen={() => setOpenTooltipId(a.id)}
+                            onClose={() => setOpenTooltipId(null)}
+                            disableHoverListener={false}
+                          >
+                            <IconButton
+                              size="small"
+                              color="warning"
+                              aria-label="Rendez-vous déjà confirmé ce jour"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleTooltip(a.id);
+                              }}
+                            >
+                              <InfoOutlinedIcon />
+                            </IconButton>
+                          </Tooltip>
+                        </ClickAwayListener>
+                      ) : (
+                        <FormControl size="small" sx={{ minWidth: 125 }}>
+                          <Select
+                            value={a.status}
+                            disabled={statusUpdating}
+                            onChange={(e) =>
+                              handleStatusChange(a, e.target.value)
+                            }
+                            displayEmpty
+                            sx={{
+                              borderRadius: 5,
+                              "& .MuiSelect-select": {
+                                py: 0.5,
+                                px: 1,
+                              },
+                              "& fieldset": {
+                                border: "none",
+                              },
+                              bgcolor: "action.hover",
+                            }}
+                          >
+                            {STATUS.map((s) => (
+                              <MenuItem key={s.value} value={s.value}>
+                                <Chip
+                                  label={s.label}
+                                  color={getStatusColor(s.value)}
+                                  size="small"
+                                  sx={{
+                                    minWidth: 90,
+                                    fontWeight: 600,
+                                  }}
+                                />
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

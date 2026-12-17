@@ -13,8 +13,8 @@ const LIST_COLS = `${COLS},
 
 export async function create(d){
     const {rows} = await query(`
-        INSERT INTO patients (full_name, cin, phone, birth_date, address)
-        VALUES ($1, $2, $3, $4, $5)
+        INSERT INTO patients (full_name, cin, phone, birth_date, address, sms_notifications_enabled)
+        VALUES ($1, $2, $3, $4, $5, true)   
         RETURNING ${COLS}`,
         [d.fullName, d.cin, d.phone, d.birthDate, d.address ?? null]);
 
@@ -55,10 +55,10 @@ export async function list({search, page, limit}){
 export async function update(id, d){
     const {rows} = await query(`
         UPDATE patients 
-            SET full_name=$1, cin=$2, phone=$3, birth_date=$4,address=$5
-            WHERE id=$6 AND deleted_at IS NULL
+            SET full_name=$1, cin=$2, email=$3, phone=$4, birth_date=$5, address=$6, sms_notifications_enabled=$7
+            WHERE id=$8 AND deleted_at IS NULL
             RETURNING ${COLS}`,
-        [d.fullName, d.cin, d.phone, d.birthDate,d.address ?? null, id])
+        [d.fullName, d.cin, d.email ?? null, d.phone, d.birthDate, d.address ?? null, d.smsNotificationsEnabled ?? false, id]);
 
     if(!rows[0]) throw new AppError(404,'Patient introuvable.');
     return rows[0];

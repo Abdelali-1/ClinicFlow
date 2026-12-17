@@ -41,6 +41,7 @@ const openPicker = (e) => {
 const EMPTY = {
   fullName: "",
   cin: "",
+  email: "",
   phone: "",
   birthDate: "",
   address: "",
@@ -188,16 +189,20 @@ export default function Booking() {
         const serverErrors = mapServerErrors(err.details);
         setErrors(serverErrors);
         document.getElementById(Object.keys(serverErrors)[0])?.focus();
-      } else if (err.status === 429) {
+      } 
+      else if (err.status === 429) {
         setServerError("Trop de demandes. Réessayez plus tard.");
-      } else if (err.status) {
+      } 
+      else if (err.status) {
         setServerError("Une erreur est survenue. Réessayez dans un instant.");
-      } else {
+      } 
+      else {
         setServerError(
           "Impossible de joindre le serveur. Vérifiez votre connexion.",
         );
       }
-    } finally {
+    } 
+    finally {
       setSending(false);
     }
   };
@@ -253,7 +258,6 @@ export default function Booking() {
               autoComplete="off"
               slotProps={{ htmlInput: { maxLength: 20 } }}
             />
-
             <TextField
               {...props("phone")}
               label="Téléphone *"
@@ -262,7 +266,18 @@ export default function Booking() {
               placeholder="06 12 34 56 78"
               slotProps={{ htmlInput: { maxLength: 25 } }}
             />
-
+            <TextField
+              {...props("email")}
+              label="Email (optionnel)"
+              type="email"
+              autoComplete="email"
+              helperText={
+                errors.email ||
+                "Pour recevoir la confirmation de votre rendez-vous"
+              }
+              slotProps={{ htmlInput: { maxLength: 254 } }}
+              sx={{ ...inputSx}}
+            />
             <TextField
               {...props("birthDate")}
               label="Date de naissance *"

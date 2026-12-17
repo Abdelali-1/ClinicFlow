@@ -38,6 +38,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 
 export default function Patients() {
+  const [openTooltipId, setOpenTooltipId] = useState(null);
   const [patientToDelete, setPatientToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const loadRequestRef = useRef(0);
@@ -196,11 +197,31 @@ export default function Patients() {
                     ) : (
                       <Tooltip
                         title={`${p.confirmedCount} confirmé(s) sur ${p.appointmentsCount}`}
+                        arrow
+                        placement="top"
+                        open={openTooltipId === p.id}
+                        onOpen={() => setOpenTooltipId(p.id)}
+                        onClose={() => setOpenTooltipId(null)}
+                        disableHoverListener={false}
                       >
                         <Chip
                           size="small"
                           label={`${p.appointmentsCount} RDV`}
                           color={p.confirmedCount > 0 ? "success" : "warning"}
+                          onClick={() =>
+                            setOpenTooltipId((current) =>
+                              current === p.id ? null : p.id,
+                            )
+                          }
+                          sx={{
+                            cursor: "pointer",
+                            "&:hover": {
+                              backgroundColor: (theme) =>
+                                p.confirmedCount > 0
+                                  ? theme.palette.success.main
+                                  : theme.palette.warning.main,
+                            },
+                          }}
                         />
                       </Tooltip>
                     )}

@@ -6,6 +6,11 @@ export const idParam = z.object({
     id: z.string().uuid("Format UUID invalide")
 }).strict();
 
+const emailField = z.string().trim().toLowerCase().max(254)
+  .refine((v) => v === '' || z.string().email().safeParse(v).success, 'Email invalide')
+  .nullish()
+  .transform((v) => v || null);
+
 export const patientSchema = z.object({
     fullName: text(2, 120)
                 .refine((v) => /^[\p{L}\p{M}' .-]+$/u.test(v), 'Nom invalide'),
@@ -14,7 +19,7 @@ export const patientSchema = z.object({
             .min(1, "La CIN ne peut pas être vide.")
             .regex(/^[A-Za-z0-9]{4,20}$/, 'CIN invalide')
             .transform((s) => s.toUpperCase()),
-
+    email: emailField,
     phone: z.string().trim().max(25)
             .refine((v) => normalizeMoroccanPhone(v), 'Numéro marocain invalide (ex : 0612345678)')
             .transform((v) => normalizeMoroccanPhone(v)),
