@@ -2,14 +2,15 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
+import { CssBaseline, ThemeProvider } from '@mui/material';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/plus-jakarta-sans';
 import App from './App.jsx';
 import './index.css';
-import { ThemeProvider } from '@emotion/react';
-import { CssBaseline } from '@mui/material';
 import theme from '../theme.js';
 
 createRoot(document.getElementById('root')).render(
-   <StrictMode>
+  <StrictMode>
     <BrowserRouter>
       <ThemeProvider theme={theme}>
         <CssBaseline />
@@ -19,4 +20,4 @@ createRoot(document.getElementById('root')).render(
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>
-)
+);
