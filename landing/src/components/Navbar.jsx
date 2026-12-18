@@ -1,233 +1,354 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-
+import { Link as RouterLink, useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   AppBar,
   Box,
   Button,
   Container,
+  Divider,
+  Drawer,
+  IconButton,
+  List,
+  ListItemButton,
+  ListItemText,
   Toolbar,
   Typography,
-  IconButton,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  ListItemText,
-  Tooltip,
 } from "@mui/material";
-
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
-import MedicalServicesOutlinedIcon from "@mui/icons-material/MedicalServicesOutlined";
-import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
+import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
+import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
+import { BACKOFFICE_URL, CLINIC_INFO } from "../data/clinicData.js";
 
-const BACKOFFICE =
-  import.meta.env.VITE_BACKOFFICE_URL ||
-  "https://clinicflow-admin-1tb.pages.dev/login";
+const NAV_ITEMS = [
+  { label: "Accueil", to: "/" },
+  { label: "Soins & Services", to: "/services" },
+  { label: "Équipe médicale", to: "/equipe" },
+  { label: "Guide patient", to: "/guide-patient" },
+  { label: "À propos", to: "/a-propos" },
+  { label: "Contact", to: "/contact" },
+];
 
 export default function Navbar() {
-  const [anchorEl, setAnchorEl] = useState(null);
-  const menuOpen = Boolean(anchorEl);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const { pathname } = useLocation();
 
-  const closeMenu = () => setAnchorEl(null);
+  const isActive = (to) =>
+    to === "/" ? pathname === "/" : pathname.startsWith(to);
 
   return (
     <AppBar
       position="sticky"
       elevation={0}
       sx={{
-        bgcolor: "rgba(250,249,245,.94)",
-        backdropFilter: "blur(14px)",
-        color: "#24483D",
-        borderBottom: "1px solid #E6E9E2",
+        bgcolor: "rgba(255, 255, 255, 0.94)",
+        backdropFilter: "blur(10px)",
+        color: "text.primary",
+        borderBottom: "1px solid",
+        borderColor: "divider",
       }}
     >
-      <Container maxWidth="lg">
-        <Toolbar
-          disableGutters
+      {/* Clinical top utility bar (Mayo-style audience & contact separation) */}
+      <Box sx={{ bgcolor: "brand.midnight", color: "rgba(255,255,255,0.88)", py: 0.75, fontSize: 12.5 }}>
+        <Container
+          maxWidth="lg"
           sx={{
-            minHeight: { xs: 64, md: 76 },
-            gap: { xs: 0.5, sm: 1.5 },
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 2,
           }}
         >
-          {/* Logo */}
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2.5 }}>
+            <Box
+              component="a"
+              href={CLINIC_INFO.phoneHref}
+              sx={{
+                color: "#FFFFFF",
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 0.75,
+                fontWeight: 600,
+                "&:hover": { color: "brand.sky" },
+              }}
+            >
+              <PhoneOutlinedIcon sx={{ fontSize: 15, color: "brand.sky" }} />
+              {CLINIC_INFO.phoneDisplay}
+            </Box>
+
+            <Box
+              sx={{
+                display: { xs: "none", md: "inline-flex" },
+                alignItems: "center",
+                gap: 0.65,
+                color: "rgba(255,255,255,0.75)",
+              }}
+            >
+              <PlaceOutlinedIcon sx={{ fontSize: 15 }} />
+              Casablanca
+            </Box>
+          </Box>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2.5 }}>
+            <Box
+              sx={{
+                display: { xs: "none", sm: "inline-flex" },
+                alignItems: "center",
+                gap: 0.65,
+                color: "rgba(255,255,255,0.78)",
+              }}
+            >
+              <ScheduleOutlinedIcon sx={{ fontSize: 15 }} />
+              Lun – Ven 09:00 – 18:00 · Sam 09:00 – 13:00
+            </Box>
+
+            <Box
+              component="a"
+              href={BACKOFFICE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{
+                color: "brand.skySoft",
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 0.5,
+                fontWeight: 600,
+                "&:hover": { color: "#FFFFFF" },
+              }}
+            >
+              Espace équipe
+              <OpenInNewRoundedIcon sx={{ fontSize: 13 }} />
+            </Box>
+          </Box>
+        </Container>
+      </Box>
+
+      {/* Main navigation bar */}
+      <Container maxWidth="lg">
+        <Toolbar disableGutters sx={{ minHeight: { xs: 64, md: 74 }, gap: 1.5 }}>
           <Box
-            component={Link}
+            component={RouterLink}
             to="/"
             sx={{
               display: "flex",
               alignItems: "center",
-              gap: 1,
+              gap: 1.25,
               textDecoration: "none",
-              minWidth: 0,
+              color: "inherit",
+              mr: 1,
             }}
           >
-            <Box
-              component="img"
-              src="/favicon.svg"
-              alt="ClinicFlow"
-              sx={{
-                width: { xs: 32, md: 38 },
-                height: { xs: 32, md: 38 },
-              }}
-            />
+            <Box component="img" src="/favicon.svg" alt="ClinicFlow" sx={{ width: 36, height: 36 }} />
+            <Box sx={{ lineHeight: 1 }}>
+              <Typography
+                sx={{
+                  fontFamily: "'Fraunces Variable', Georgia, serif",
+                  fontSize: { xs: 20, md: 23 },
+                  fontWeight: 700,
+                  color: "text.primary",
+                  lineHeight: 1.05,
+                }}
+              >
+                ClinicFlow
+              </Typography>
+              <Typography
+                sx={{
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "text.secondary",
+                  display: { xs: "none", sm: "block" },
+                }}
+              >
+                Centre Médical
+              </Typography>
+            </Box>
+          </Box>
 
+          <Box sx={{ flexGrow: 1 }} />
+
+          {/* Desktop links */}
+          <Box
+            component="nav"
+            aria-label="Navigation principale"
+            sx={{ display: { xs: "none", lg: "flex" }, alignItems: "center", gap: 0.5, mr: 1 }}
+          >
+            {NAV_ITEMS.map(({ label, to }) => {
+              const active = isActive(to);
+              return (
+                <Box key={to} sx={{ position: "relative" }}>
+                  <Button
+                    component={RouterLink}
+                    to={to}
+                    color="inherit"
+                    sx={{
+                      px: 1.5,
+                      py: 1,
+                      fontSize: 14,
+                      fontWeight: active ? 700 : 500,
+                      color: active ? "primary.main" : "text.primary",
+                      "&:hover": {
+                        bgcolor: "primary.light",
+                        color: "primary.main",
+                      },
+                    }}
+                  >
+                    {label}
+                  </Button>
+                  {active && (
+                    <Box
+                      component={motion.div}
+                      layoutId="navbar-active-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      sx={{
+                        position: "absolute",
+                        left: 12,
+                        right: 12,
+                        bottom: 2,
+                        height: 2.5,
+                        borderRadius: 2,
+                        bgcolor: "primary.main",
+                      }}
+                    />
+                  )}
+                </Box>
+              );
+            })}
+          </Box>
+
+          <Button
+            component={RouterLink}
+            to="/rendez-vous"
+            variant="contained"
+            startIcon={<CalendarMonthOutlinedIcon sx={{ fontSize: 18 }} />}
+            sx={{ px: { xs: 1.75, sm: 2.5 }, py: 1, whiteSpace: "nowrap" }}
+          >
+            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+              Prendre rendez-vous
+            </Box>
+            <Box component="span" sx={{ display: { sm: "none" } }}>
+              Rendez-vous
+            </Box>
+          </Button>
+
+          <IconButton
+            aria-label="Ouvrir le menu de navigation"
+            onClick={() => setDrawerOpen(true)}
+            sx={{
+              display: { lg: "none" },
+              border: "1px solid",
+              borderColor: "divider",
+              borderRadius: 2,
+            }}
+          >
+            <MenuRoundedIcon />
+          </IconButton>
+        </Toolbar>
+      </Container>
+
+      {/* Mobile / Tablet clinical navigation drawer */}
+      <Drawer
+        anchor="right"
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        PaperProps={{
+          sx: { width: { xs: "86vw", sm: 360 }, p: 2.5, bgcolor: "#FFFFFF" },
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Box component="img" src="/favicon.svg" alt="" sx={{ width: 30, height: 30 }} />
             <Typography
               sx={{
-                fontFamily: "'Fraunces Variable', serif",
-                fontSize: { xs: 21, md: 25 },
+                fontFamily: "'Fraunces Variable', Georgia, serif",
                 fontWeight: 700,
-                color: "#24483D",
+                fontSize: 20,
+                color: "text.primary",
               }}
             >
               ClinicFlow
             </Typography>
           </Box>
-
-          <Box sx={{ flexGrow: 1 }} />
-
-          {/* Desktop navigation */}
-          <Box
-            sx={{
-              display: { xs: "none", md: "flex" },
-              alignItems: "center",
-              gap: 1,
-            }}
-          >
-            <Button component={NavLink} to="/" end color="inherit">
-              Accueil
-            </Button>
-
-            <Button component="a" href="/#services" color="inherit">
-              Services
-            </Button>
-
-            <Button
-              component="a"
-              href={BACKOFFICE}
-              target="_blank"
-              rel="noopener noreferrer"
-              color="inherit"
-            >
-              Espace équipe
-            </Button>
-          </Box>
-
-          {/* Appointment button */}
-          <Tooltip title="Prendre rendez-vous">
-            <Button
-              component={Link}
-              to="/rendez-vous"
-              variant="contained"
-              startIcon={<CalendarMonthOutlinedIcon />}
-              sx={{
-                ml: { xs: 0, md: 2 },
-                minWidth: { xs: 42, md: "auto" },
-                px: { xs: 1.2, md: 2.5 },
-                py: { xs: 1, md: 1.2 },
-                borderRadius: 3,
-                bgcolor: "#315C4B",
-                fontSize: { xs: 11, md: 14 },
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                "& .MuiButton-startIcon": {
-                  mr: { xs: 0, md: 1 },
-                },
-                "&:hover": {
-                  bgcolor: "#24483D",
-                },
-              }}
-            >
-              <Box sx={{ display: { xs: "none", sm: "block" } }}>
-                Prendre rendez-vous
-              </Box>
-              <Box sx={{ display: { xs: "block", sm: "none" } }}>RDV</Box>
-            </Button>
-          </Tooltip>
-
-          {/* Mobile menu */}
-          <IconButton
-            onClick={(event) => setAnchorEl(event.currentTarget)}
-            aria-label="Ouvrir le menu"
-            aria-expanded={menuOpen}
-            sx={{
-              display: { xs: "flex", md: "none" },
-              ml: 0.5,
-              color: "#315C4B",
-              border: "1px solid #E1E8E0",
-              borderRadius: 2.5,
-            }}
-          >
-            {menuOpen ? <CloseRoundedIcon /> : <MenuRoundedIcon />}
+          <IconButton aria-label="Fermer le menu" onClick={() => setDrawerOpen(false)}>
+            <CloseRoundedIcon />
           </IconButton>
+        </Box>
 
-          <Menu
-            anchorEl={anchorEl}
-            open={menuOpen}
-            onClose={closeMenu}
-            anchorOrigin={{
-              vertical: "bottom",
-              horizontal: "right",
-            }}
-            transformOrigin={{
-              vertical: "top",
-              horizontal: "right",
-            }}
-            slotProps={{
-              paper: {
-                sx: {
-                  mt: 1.5,
-                  minWidth: 220,
-                  borderRadius: 3,
-                  p: 1,
-                  boxShadow: "0 12px 35px rgba(30,60,45,.12)",
-                  border: "1px solid #E8ECE6",
-                },
-              },
-            }}
+        <Divider sx={{ mb: 1.5 }} />
+
+        <List disablePadding sx={{ display: "grid", gap: 0.5 }}>
+          {NAV_ITEMS.map(({ label, to }) => {
+            const active = isActive(to);
+            return (
+              <ListItemButton
+                key={to}
+                component={RouterLink}
+                to={to}
+                onClick={() => setDrawerOpen(false)}
+                selected={active}
+                sx={{
+                  borderRadius: 2,
+                  "&.Mui-selected": {
+                    bgcolor: "primary.light",
+                    color: "primary.main",
+                  },
+                }}
+              >
+                <ListItemText
+                  primary={label}
+                  primaryTypographyProps={{ fontWeight: active ? 700 : 600, fontSize: 15 }}
+                />
+              </ListItemButton>
+            );
+          })}
+        </List>
+
+        <Divider sx={{ my: 2 }} />
+
+        <Box sx={{ display: "grid", gap: 1.5 }}>
+          <Button
+            component={RouterLink}
+            to="/rendez-vous"
+            variant="contained"
+            size="large"
+            fullWidth
+            onClick={() => setDrawerOpen(false)}
+            startIcon={<CalendarMonthOutlinedIcon />}
           >
-            <MenuItem
-              component={NavLink}
-              to="/"
-              onClick={closeMenu}
-              sx={{ borderRadius: 2, py: 1.3 }}
-            >
-              <ListItemIcon>
-                <HomeOutlinedIcon sx={{ color: "#315C4B" }} />
-              </ListItemIcon>
-              <ListItemText primary="Accueil" />
-            </MenuItem>
+            Prendre rendez-vous
+          </Button>
 
-            <MenuItem
-              component="a"
-              href="/#services"
-              onClick={closeMenu}
-              sx={{ borderRadius: 2, py: 1.3 }}
-            >
-              <ListItemIcon>
-                <MedicalServicesOutlinedIcon sx={{ color: "#315C4B" }} />
-              </ListItemIcon>
-              <ListItemText primary="Nos services" />
-            </MenuItem>
+          <Button
+            component="a"
+            href={CLINIC_INFO.phoneHref}
+            variant="outlined"
+            size="large"
+            fullWidth
+            startIcon={<PhoneOutlinedIcon />}
+          >
+            Appeler : {CLINIC_INFO.phoneDisplay}
+          </Button>
 
-            <MenuItem
-              component="a"
-              href={BACKOFFICE}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMenu}
-              sx={{ borderRadius: 2, py: 1.3 }}
-            >
-              <ListItemIcon>
-                <GroupsOutlinedIcon sx={{ color: "#315C4B" }} />
-              </ListItemIcon>
-              <ListItemText primary="Espace équipe" />
-            </MenuItem>
-          </Menu>
-        </Toolbar>
-      </Container>
+          <Button
+            component="a"
+            href={BACKOFFICE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            color="inherit"
+            endIcon={<OpenInNewRoundedIcon fontSize="small" />}
+            sx={{ justifyContent: "space-between", px: 1.5, color: "text.secondary" }}
+          >
+            Espace équipe médicale
+          </Button>
+        </Box>
+      </Drawer>
     </AppBar>
   );
 }
