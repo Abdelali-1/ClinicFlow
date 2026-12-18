@@ -6,11 +6,11 @@ export const CLINIC_INFO = {
   name: "ClinicFlow",
   tagline: "Centre Médical Pluridisciplinaire",
   city: "Casablanca, Maroc",
-  address: "Boulevard d'Anfa, Quartier Racine · Casablanca, Maroc",
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Boulevard+d'Anfa+Quartier+Racine+Casablanca+Maroc",
+  address: "Hopital 20 Aout· Casablanca, Maroc",
+  mapsUrl: "https://maps.app.goo.gl/q7Gx1i74dPsxuH9c9",
   phoneDisplay: "07 21 26 07 70",
   phoneHref: "tel:+212721260770",
-  email: "accueil@clinicflow.ma",
+  email: "oukarriabdelali@gmail.com",
   responseDelay: "Confirmation sous 24 h ouvrées",
   bookingTime: "2 minutes",
 };
@@ -180,7 +180,7 @@ export const MEDICAL_TEAM = [
       "Bilans de santé complets, médecine interne de premier recours et coordination de parcours.",
     credentials: "Doctorat en Médecine · Faculté de Médecine de Casablanca",
     initials: "SA",
-    accent: "#0B63CE",
+    accent: "#009639",
   },
   {
     id: "dr-benali",
@@ -192,7 +192,7 @@ export const MEDICAL_TEAM = [
       "Suivi du nourrisson, calendrier vaccinal, allergies respiratoires et nutrition infantile.",
     credentials: "Spécialiste en Pédiatrie · CHU Ibn Rochd",
     initials: "KB",
-    accent: "#0D7C6B",
+    accent: "#075056",
   },
   {
     id: "dr-tazi",
@@ -204,7 +204,7 @@ export const MEDICAL_TEAM = [
       "Prise en charge du diabète, hypertension artérielle et protocoles de suivi au long cours.",
     credentials: "DU Diabétologie & Maladies Métaboliques",
     initials: "NT",
-    accent: "#0A2540",
+    accent: "#2E6F64",
   },
   {
     id: "dr-el-idrissi",
@@ -216,7 +216,7 @@ export const MEDICAL_TEAM = [
       "Supervision des prélèvements, bilans biologiques rapides et médecine des voyages.",
     credentials: "Spécialiste en Biologie Clinique & Vaccination",
     initials: "YE",
-    accent: "#1B4F72",
+    accent: "#E35205",
   },
 ];
 

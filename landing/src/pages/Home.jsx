@@ -62,7 +62,7 @@ function SectionEyebrow({ children, light = false }) {
     <Typography
       variant="overline"
       sx={{
-        color: light ? "#7CC4FA" : "secondary.main",
+        color: light ? "brand.sky" : "secondary.main",
         fontWeight: 800,
         letterSpacing: "0.14em",
         display: "block",
@@ -95,7 +95,7 @@ export default function Home() {
         sx={{
           position: "relative",
           overflow: "hidden",
-          bgcolor: "#0A2540",
+          bgcolor: "brand.midnight",
           color: "#FFFFFF",
           py: { xs: 7, md: 10 },
         }}
@@ -117,8 +117,7 @@ export default function Home() {
           sx={{
             position: "absolute",
             inset: 0,
-            background:
-              "linear-gradient(105deg, rgba(10,37,64,0.97) 0%, rgba(10,37,64,0.90) 55%, rgba(11,99,206,0.55) 100%)",
+            background: (t) => t.palette.brand.heroOverlay,
           }}
         />
 
@@ -147,8 +146,8 @@ export default function Home() {
                     border: "1px solid rgba(255,255,255,0.16)",
                   }}
                 >
-                  <LocalHospitalOutlinedIcon sx={{ fontSize: 16, color: "#7CC4FA" }} />
-                  <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: "#E2E8F0" }}>
+                  <LocalHospitalOutlinedIcon sx={{ fontSize: 16, color: "brand.sky" }} />
+                  <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: "#E8F3EE" }}>
                     {CLINIC_INFO.tagline} · Casablanca
                   </Typography>
                 </Box>
@@ -164,7 +163,7 @@ export default function Home() {
                   }}
                 >
                   Des soins attentifs, un rendez-vous{" "}
-                  <Box component="span" sx={{ color: "#7CC4FA", fontStyle: "italic" }}>
+                  <Box component="span" sx={{ color: "brand.sky", fontStyle: "italic" }}>
                     simple et rapide.
                   </Box>
                 </Typography>
@@ -228,8 +227,6 @@ export default function Home() {
                       px: 3,
                       py: 1.6,
                       whiteSpace: "nowrap",
-                      bgcolor: "#0B63CE",
-                      "&:hover": { bgcolor: "#1D74DF" },
                     }}
                   >
                     Rechercher
@@ -248,7 +245,7 @@ export default function Home() {
                       }
                       sx={{
                         bgcolor: "rgba(255,255,255,0.10)",
-                        color: "#E2E8F0",
+                        color: "#E8F3EE",
                         border: "1px solid rgba(255,255,255,0.16)",
                         "&:hover": {
                           bgcolor: "rgba(255,255,255,0.20)",
@@ -272,11 +269,11 @@ export default function Home() {
                     sx={{
                       px: 3.25,
                       py: 1.5,
-                      bgcolor: "#FFFFFF",
-                      color: "#0A2540",
+                      background: "#FFFFFF",
+                      color: "secondary.main",
                       "&:hover": {
-                        bgcolor: "#EBF3FE",
-                        color: "#0A2540",
+                        background: "#D4E9E2",
+                        color: "secondary.main",
                       },
                     }}
                   >
@@ -324,7 +321,7 @@ export default function Home() {
                     <Typography variant="overline" sx={{ color: "primary.main", fontSize: 11 }}>
                       Accueil Patient
                     </Typography>
-                    <Typography variant="h5" sx={{ color: "#0A2540" }}>
+                    <Typography variant="h5" sx={{ color: "text.primary" }}>
                       Accès rapide & Horaires
                     </Typography>
                   </Box>
@@ -348,7 +345,7 @@ export default function Home() {
                           sx={{
                             fontSize: 14,
                             fontWeight: 700,
-                            color: closed ? "error.main" : "#0A2540",
+                            color: closed ? "error.main" : "text.primary",
                           }}
                         >
                           {hours}
@@ -363,7 +360,7 @@ export default function Home() {
                   sx={{
                     p: 2,
                     borderRadius: 2.5,
-                    bgcolor: "#F6F8FB",
+                    bgcolor: "background.default",
                     border: "1px solid",
                     borderColor: "divider",
                     display: "flex",
@@ -396,7 +393,7 @@ export default function Home() {
                       sx={{
                         fontWeight: 800,
                         fontSize: 17,
-                        color: "#0A2540",
+                        color: "text.primary",
                         textDecoration: "none",
                         "&:hover": { color: "primary.main" },
                       }}
@@ -559,11 +556,11 @@ export default function Home() {
                     <Chip
                       label={service.category}
                       size="small"
-                      sx={{ bgcolor: "#F1F5F9", color: "#334155", fontSize: 11.5 }}
+                      sx={{ bgcolor: "brand.sage", color: "secondary.main", fontSize: 11.5 }}
                     />
                   </Box>
 
-                  <Typography variant="h6" sx={{ mb: 1, color: "#0A2540" }}>
+                  <Typography variant="h6" sx={{ mb: 1, color: "text.primary" }}>
                     {service.title}
                   </Typography>
                   <Typography color="text.secondary" sx={{ fontSize: 14.5, lineHeight: 1.65, mb: 2.5, flexGrow: 1 }}>
@@ -626,7 +623,7 @@ export default function Home() {
                     p: 3.5,
                     height: "100%",
                     borderRadius: 3.5,
-                    bgcolor: "#F6F8FB",
+                    bgcolor: "background.default",
                     border: "1px solid",
                     borderColor: "divider",
                     borderTop: "3px solid",
@@ -644,7 +641,7 @@ export default function Home() {
                   >
                     {step.number}
                   </Typography>
-                  <Typography variant="h6" sx={{ mt: 2, mb: 1, color: "#0A2540" }}>
+                  <Typography variant="h6" sx={{ mt: 2, mb: 1, color: "text.primary" }}>
                     {step.title}
                   </Typography>
                   <Typography color="text.secondary" sx={{ fontSize: 14.5, lineHeight: 1.65 }}>
@@ -713,7 +710,7 @@ export default function Home() {
                   <GroupsOutlinedIcon />
                 </Box>
                 <Box>
-                  <Typography sx={{ fontWeight: 700, fontSize: 14, color: "#0A2540" }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: 14, color: "text.primary" }}>
                     Approche médicale concertée
                   </Typography>
                   <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
@@ -764,7 +761,7 @@ export default function Home() {
                       {doc.initials}
                     </Box>
                     <Box sx={{ minWidth: 0 }}>
-                      <Typography sx={{ fontWeight: 700, fontSize: 15, color: "#0A2540" }}>
+                      <Typography sx={{ fontWeight: 700, fontSize: 15, color: "text.primary" }}>
                         {doc.name}
                       </Typography>
                       <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
@@ -789,8 +786,8 @@ export default function Home() {
         </Reveal>
       </Container>
 
-      {/* 6. PATIENT PREPARATION STRIP */}
-      <Box sx={{ bgcolor: "#EBF3FE", borderTop: "1px solid", borderBottom: "1px solid", borderColor: "divider" }}>
+      {/* 6. PATIENT PREPARATION STRIP (SGH warm peach card accent) */}
+      <Box sx={{ bgcolor: "brand.peach", borderTop: "1px solid", borderBottom: "1px solid", borderColor: "divider" }}>
         <Container maxWidth="lg" sx={{ py: { xs: 5, md: 6 } }}>
           <Reveal>
             <Box
@@ -818,20 +815,20 @@ export default function Home() {
                   <MenuBookOutlinedIcon />
                 </Box>
                 <Box>
-                  <Typography variant="h5" sx={{ color: "#0A2540", mb: 0.75 }}>
+                  <Typography variant="h5" sx={{ color: "text.primary", mb: 0.75 }}>
                     Préparez votre visite sereinement
                   </Typography>
                   <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 1, sm: 2.5 }, color: "text.secondary", fontSize: 14 }}>
                     <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.6 }}>
-                      <CheckCircleOutlineRoundedIcon sx={{ fontSize: 17, color: "secondary.main" }} />
+                      <CheckCircleOutlineRoundedIcon sx={{ fontSize: 17, color: "primary.main" }} />
                       Apportez votre CIN
                     </Box>
                     <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.6 }}>
-                      <CheckCircleOutlineRoundedIcon sx={{ fontSize: 17, color: "secondary.main" }} />
+                      <CheckCircleOutlineRoundedIcon sx={{ fontSize: 17, color: "primary.main" }} />
                       Arrivez 10 min avant le créneau
                     </Box>
                     <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.6 }}>
-                      <CheckCircleOutlineRoundedIcon sx={{ fontSize: 17, color: "secondary.main" }} />
+                      <CheckCircleOutlineRoundedIcon sx={{ fontSize: 17, color: "primary.main" }} />
                       Confirmation sous 24 h
                     </Box>
                   </Box>
@@ -857,7 +854,7 @@ export default function Home() {
         <Reveal>
           <Box
             sx={{
-              bgcolor: "#0A2540",
+              background: (t) => t.palette.brand.midnightGradient,
               color: "#FFFFFF",
               borderRadius: 4,
               p: { xs: 4, md: 6 },
@@ -879,11 +876,11 @@ export default function Home() {
                 width: 240,
                 height: 240,
                 borderRadius: "50%",
-                bgcolor: "rgba(11,99,206,0.28)",
+                bgcolor: "rgba(0,150,57,0.28)",
               }}
             />
             <Box sx={{ position: "relative", maxWidth: 560 }}>
-              <Typography variant="overline" sx={{ color: "#7CC4FA" }}>
+              <Typography variant="overline" sx={{ color: "brand.sky" }}>
                 Rendez-vous en ligne
               </Typography>
               <Typography variant="h3" sx={{ fontSize: { xs: 26, md: 34 }, mt: 0.5, mb: 1 }}>
@@ -902,11 +899,11 @@ export default function Home() {
                 variant="contained"
                 endIcon={<ArrowForwardIcon />}
                 sx={{
-                  bgcolor: "#FFFFFF",
-                  color: "#0A2540",
+                  background: "#FFFFFF",
+                  color: "secondary.main",
                   px: 3.5,
                   py: 1.5,
-                  "&:hover": { bgcolor: "#EBF3FE", color: "#0A2540" },
+                  "&:hover": { background: "#D4E9E2", color: "secondary.main" },
                 }}
               >
                 Demander un rendez-vous

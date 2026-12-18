@@ -53,7 +53,7 @@ export default function Navbar() {
       }}
     >
       {/* Clinical top utility bar (Mayo-style audience & contact separation) */}
-      <Box sx={{ bgcolor: "#0A2540", color: "rgba(255,255,255,0.88)", py: 0.75, fontSize: 12.5 }}>
+      <Box sx={{ bgcolor: "brand.midnight", color: "rgba(255,255,255,0.88)", py: 0.75, fontSize: 12.5 }}>
         <Container
           maxWidth="lg"
           sx={{
@@ -74,10 +74,10 @@ export default function Navbar() {
                 alignItems: "center",
                 gap: 0.75,
                 fontWeight: 600,
-                "&:hover": { color: "#7CC4FA" },
+                "&:hover": { color: "brand.sky" },
               }}
             >
-              <PhoneOutlinedIcon sx={{ fontSize: 15, color: "#7CC4FA" }} />
+              <PhoneOutlinedIcon sx={{ fontSize: 15, color: "brand.sky" }} />
               {CLINIC_INFO.phoneDisplay}
             </Box>
 
@@ -113,7 +113,7 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               sx={{
-                color: "#93C5FD",
+                color: "brand.skySoft",
                 textDecoration: "none",
                 display: "inline-flex",
                 alignItems: "center",
@@ -151,7 +151,7 @@ export default function Navbar() {
                   fontFamily: "'Fraunces Variable', Georgia, serif",
                   fontSize: { xs: 20, md: 23 },
                   fontWeight: 700,
-                  color: "#0A2540",
+                  color: "text.primary",
                   lineHeight: 1.05,
                 }}
               >
@@ -270,7 +270,7 @@ export default function Navbar() {
                 fontFamily: "'Fraunces Variable', Georgia, serif",
                 fontWeight: 700,
                 fontSize: 20,
-                color: "#0A2540",
+                color: "text.primary",
               }}
             >
               ClinicFlow

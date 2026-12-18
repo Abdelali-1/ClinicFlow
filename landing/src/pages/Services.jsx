@@ -77,11 +77,9 @@ export default function Services() {
             variant="contained"
             size="large"
             endIcon={<ArrowForwardIcon />}
-            sx={{
-              bgcolor: "#FFFFFF",
-              color: "#0A2540",
-              "&:hover": { bgcolor: "#EBF3FE", color: "#0A2540" },
-            }}
+              sx={{
+                background: undefined,
+              }}
           >
             Prendre rendez-vous
           </Button>
@@ -165,7 +163,7 @@ export default function Services() {
         {/* Filtered Results */}
         {filteredServices.length === 0 ? (
           <Card sx={{ p: 5, textAlign: "center", borderRadius: 4 }}>
-            <Typography variant="h5" sx={{ mb: 1, color: "#0A2540" }}>
+            <Typography variant="h5" sx={{ mb: 1, color: "text.primary" }}>
               Aucun service ne correspond à « {query} »
             </Typography>
             <Typography color="text.secondary" sx={{ mb: 3 }}>
@@ -247,7 +245,7 @@ export default function Services() {
                             <Typography variant="caption" sx={{ color: "secondary.main", fontWeight: 700, textTransform: "uppercase" }}>
                               {service.category}
                             </Typography>
-                            <Typography variant="h5" sx={{ color: "#0A2540" }}>
+                            <Typography variant="h5" sx={{ color: "text.primary" }}>
                               {service.title}
                             </Typography>
                           </Box>
@@ -257,7 +255,7 @@ export default function Services() {
                           icon={<AccessTimeOutlinedIcon sx={{ fontSize: 15 }} />}
                           label={service.duration}
                           size="small"
-                          sx={{ bgcolor: "#F1F5F9" }}
+                          sx={{ bgcolor: "brand.subtleSurface" }}
                         />
                       </Box>
 
@@ -265,7 +263,7 @@ export default function Services() {
                         {service.longDesc}
                       </Typography>
 
-                      <Typography variant="subtitle2" sx={{ color: "#0A2540", mb: 1 }}>
+                      <Typography variant="subtitle2" sx={{ color: "text.primary", mb: 1 }}>
                         Motifs fréquents :
                       </Typography>
                       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mb: 2.5 }}>
@@ -275,7 +273,7 @@ export default function Services() {
                             label={sym}
                             size="small"
                             variant="outlined"
-                            sx={{ borderColor: "divider", bgcolor: "#FAFCFF" }}
+                            sx={{ borderColor: "divider", bgcolor: "brand.tintSurface" }}
                           />
                         ))}
                       </Box>
@@ -285,7 +283,7 @@ export default function Services() {
                           mt: "auto",
                           p: 1.75,
                           borderRadius: 2.5,
-                          bgcolor: "#F6F8FB",
+                          bgcolor: "background.default",
                           display: "flex",
                           alignItems: "flex-start",
                           gap: 1.25,
@@ -324,7 +322,7 @@ export default function Services() {
               mt: 6,
               p: { xs: 3, md: 4 },
               borderRadius: 4,
-              bgcolor: "#EBF3FE",
+              bgcolor: "primary.light",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -333,7 +331,7 @@ export default function Services() {
             }}
           >
             <Box>
-              <Typography variant="h6" sx={{ color: "#0A2540" }}>
+              <Typography variant="h6" sx={{ color: "text.primary" }}>
                 Vous hésitez sur le motif de consultation ?
               </Typography>
               <Typography color="text.secondary" sx={{ fontSize: 14.5 }}>

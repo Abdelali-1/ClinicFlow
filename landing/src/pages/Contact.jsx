@@ -53,7 +53,7 @@ export default function Contact() {
               </Typography>
               <Typography
                 variant="h4"
-                sx={{ color: "#0A2540", mt: 0.5, mb: 3 }}
+                sx={{ color: "text.primary", mt: 0.5, mb: 3 }}
               >
                 Joindre notre équipe
               </Typography>
@@ -75,7 +75,7 @@ export default function Contact() {
                     <PhoneOutlinedIcon />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontWeight: 700, color: "#0A2540" }}>
+                    <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
                       Téléphone accueil & urgences modérées
                     </Typography>
                     <Typography
@@ -110,7 +110,7 @@ export default function Contact() {
                     <EmailOutlinedIcon />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontWeight: 700, color: "#0A2540" }}>
+                    <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
                       Email administratif
                     </Typography>
                     <Typography color="text.secondary">
@@ -135,7 +135,7 @@ export default function Contact() {
                     <PlaceOutlinedIcon />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontWeight: 700, color: "#0A2540" }}>
+                    <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
                       Adresse
                     </Typography>
                     <Typography color="text.secondary">
@@ -177,7 +177,7 @@ export default function Contact() {
               sx={{
                 p: { xs: 3, md: 4 },
                 borderRadius: 4,
-                bgcolor: "#0A2540",
+                background: (t) => t.palette.brand.midnightGradient,
                 color: "#FFFFFF",
               }}
             >
@@ -189,7 +189,7 @@ export default function Contact() {
                   mb: 2.5,
                 }}
               >
-                <ScheduleOutlinedIcon sx={{ color: "#7CC4FA" }} />
+                <ScheduleOutlinedIcon sx={{ color: "brand.sky" }} />
                 <Typography variant="h4">Horaires d’ouverture</Typography>
               </Box>
 
@@ -229,7 +229,7 @@ export default function Contact() {
                 }}
               >
                 <Typography
-                  sx={{ fontWeight: 700, mb: 0.75, color: "#7CC4FA" }}
+                  sx={{ fontWeight: 700, mb: 0.75, color: "brand.sky" }}
                 >
                   Accès & Stationnement
                 </Typography>
@@ -252,9 +252,9 @@ export default function Contact() {
             severity="info"
             sx={{
               borderRadius: 3,
-              bgcolor: "#EBF3FE",
-              color: "#0A2540",
-              border: "1px solid rgba(11,99,206,0.2)",
+              bgcolor: "primary.light",
+              color: "text.primary",
+              border: "1px solid rgba(0,150,57,0.22)",
               "& .MuiAlert-icon": { color: "primary.main" },
             }}
           >

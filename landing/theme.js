@@ -1,43 +1,69 @@
 import { createTheme } from "@mui/material/styles";
 
-export const CLINICAL_NAVY = "#0A2540";
-export const CLINICAL_BLUE = "#0B63CE";
-export const CLINICAL_TEAL = "#0D7C6B";
-export const SURFACE_BG = "#F6F8FB";
-export const BORDER_SUBTLE = "rgba(10, 37, 64, 0.10)";
+// Singapore General Hospital (sgh.com.sg) inspired clinical palette
+export const SGH_GREEN = "#009639";
+export const SGH_PINE = "#075056";
+export const SGH_SAGE = "#D4E9E2";
+export const SGH_MINT = "#A1D4C4";
+export const SGH_ORANGE = "#E35205";
+export const SGH_PEACH = "#F5EEE1";
+export const SGH_ROSE = "#F6E5DB";
+export const SGH_CHARCOAL = "#212529";
+export const SGH_MIST = "#FAFAFA";
+export const BORDER_SMOKE = "rgba(7, 80, 86, 0.14)";
 
 const DISPLAY_FONT = "'Fraunces Variable', Georgia, serif";
-const BODY_FONT =
-  "'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif";
+const BODY_FONT = "'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif";
 
 export default createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: CLINICAL_BLUE,
-      dark: "#084BA0",
-      light: "#EBF3FE",
+      main: SGH_GREEN,
+      dark: SGH_PINE,
+      light: "#E7F5EC",
       contrastText: "#FFFFFF",
     },
     secondary: {
-      main: CLINICAL_TEAL,
-      dark: "#095B4E",
-      light: "#E6F5F2",
+      main: SGH_PINE,
+      dark: "#053B40",
+      light: SGH_SAGE,
+      contrastText: "#FFFFFF",
+    },
+    warning: {
+      main: SGH_ORANGE,
+      light: SGH_PEACH,
       contrastText: "#FFFFFF",
     },
     info: {
-      main: CLINICAL_NAVY,
-      light: "#EDF2F7",
+      main: SGH_PINE,
+      light: SGH_SAGE,
     },
     background: {
-      default: SURFACE_BG,
+      default: SGH_MIST,
       paper: "#FFFFFF",
     },
     text: {
-      primary: CLINICAL_NAVY,
-      secondary: "#4A5E73",
+      primary: SGH_CHARCOAL,
+      secondary: "#525F66",
     },
-    divider: BORDER_SUBTLE,
+    divider: BORDER_SMOKE,
+    brand: {
+      midnight: SGH_PINE,
+      midnightGradient:
+        "linear-gradient(128deg, #04383C 0%, #075056 58%, #0A6E62 100%)",
+      heroOverlay:
+        "linear-gradient(108deg, rgba(4,56,60,0.96) 0%, rgba(7,80,86,0.90) 56%, rgba(0,150,57,0.48) 100%)",
+      sage: SGH_SAGE,
+      sageSoft: SGH_MINT,
+      peach: SGH_PEACH,
+      rose: SGH_ROSE,
+      orange: SGH_ORANGE,
+      sky: SGH_MINT,
+      skySoft: SGH_SAGE,
+      subtleSurface: "#F2F7F5",
+      tintSurface: "#F8FBFA",
+    },
   },
   shape: {
     borderRadius: 12,
@@ -92,11 +118,15 @@ export default createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         html: { colorScheme: "light" },
-        body: { userSelect: "auto" },
+        body: {
+          userSelect: "auto",
+          backgroundColor: SGH_MIST,
+          color: SGH_CHARCOAL,
+        },
         "input, textarea, select": { userSelect: "text" },
         "::selection": {
-          background: "#CFE4FF",
-          color: CLINICAL_NAVY,
+          background: SGH_SAGE,
+          color: SGH_PINE,
         },
       },
     },
@@ -112,16 +142,23 @@ export default createTheme({
             "transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease",
         },
         containedPrimary: {
+          backgroundColor: SGH_GREEN,
+          color: "#FFFFFF",
           "&:hover": {
-            backgroundColor: "#084BA0",
-            boxShadow: "0 8px 20px -6px rgba(11, 99, 206, 0.45)",
+            backgroundColor: SGH_PINE,
+            transform: "translateY(-1px)",
+            boxShadow: "0 10px 22px -8px rgba(7, 80, 86, 0.45)",
+          },
+          "&:active": {
+            transform: "translateY(0)",
           },
         },
         outlinedPrimary: {
-          borderColor: "rgba(11, 99, 206, 0.35)",
+          borderColor: "rgba(0, 150, 57, 0.42)",
+          color: "#007A2E",
           "&:hover": {
-            borderColor: CLINICAL_BLUE,
-            backgroundColor: "#EBF3FE",
+            borderColor: SGH_GREEN,
+            backgroundColor: "#E7F5EC",
           },
         },
       },
@@ -132,15 +169,15 @@ export default createTheme({
           backgroundImage: "none",
         },
         outlined: {
-          border: `1px solid ${BORDER_SUBTLE}`,
+          border: `1px solid ${BORDER_SMOKE}`,
         },
       },
     },
     MuiCard: {
       styleOverrides: {
         root: {
-          border: `1px solid ${BORDER_SUBTLE}`,
-          boxShadow: "0 4px 20px -10px rgba(10, 37, 64, 0.08)",
+          border: `1px solid ${BORDER_SMOKE}`,
+          boxShadow: "0 6px 26px -12px rgba(7, 80, 86, 0.10)",
         },
       },
     },
@@ -149,28 +186,32 @@ export default createTheme({
         root: {
           backgroundColor: "#FFFFFF",
           borderRadius: 10,
-          color: CLINICAL_NAVY,
+          color: SGH_CHARCOAL,
+          transition: "box-shadow 0.18s ease, border-color 0.18s ease",
           "&:hover .MuiOutlinedInput-notchedOutline": {
-            borderColor: "rgba(10, 37, 64, 0.45)",
+            borderColor: SGH_PINE,
+          },
+          "&.Mui-focused": {
+            boxShadow: "0 0 0 3px rgba(0, 150, 57, 0.14)",
           },
           "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-            borderColor: CLINICAL_BLUE,
-            borderWidth: 2,
+            borderColor: SGH_GREEN,
+            borderWidth: 1.75,
           },
         },
         notchedOutline: {
-          borderColor: "rgba(10, 37, 64, 0.22)",
+          borderColor: "#D0D7D4",
           borderWidth: 1,
         },
         input: {
-          color: CLINICAL_NAVY,
-          WebkitTextFillColor: CLINICAL_NAVY,
+          color: SGH_CHARCOAL,
+          WebkitTextFillColor: SGH_CHARCOAL,
           "&::placeholder": {
-            color: "#7A8D9F",
+            color: "#7E888C",
             opacity: 1,
           },
           "&:-webkit-autofill": {
-            WebkitTextFillColor: CLINICAL_NAVY,
+            WebkitTextFillColor: SGH_CHARCOAL,
             WebkitBoxShadow: "0 0 0 100px #ffffff inset",
           },
         },
@@ -179,9 +220,9 @@ export default createTheme({
     MuiInputLabel: {
       styleOverrides: {
         root: {
-          color: "#4A5E73",
+          color: "#525F66",
           "&.Mui-focused": {
-            color: CLINICAL_BLUE,
+            color: SGH_GREEN,
           },
         },
       },

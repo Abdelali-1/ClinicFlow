@@ -42,7 +42,7 @@ export default function NotFound() {
         >
           404
         </Typography>
-        <Typography variant="h4" sx={{ color: "#0A2540", mb: 1 }}>
+        <Typography variant="h4" sx={{ color: "text.primary", mb: 1 }}>
           Page introuvable
         </Typography>
         <Typography color="text.secondary" sx={{ mb: 4, lineHeight: 1.65 }}>

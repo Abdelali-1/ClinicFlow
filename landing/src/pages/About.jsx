@@ -248,7 +248,7 @@ export default function About() {
                     </Box>
                     <Typography
                       variant="h6"
-                      sx={{ mb: 0.75, color: "#0A2540" }}
+                      sx={{ mb: 0.75, color: "text.primary" }}
                     >
                       {val.title}
                     </Typography>
@@ -312,7 +312,7 @@ export default function About() {
                   </Box>
                   <Box>
                     <Typography
-                      sx={{ fontWeight: 700, color: "#0A2540", mb: 0.5 }}
+                      sx={{ fontWeight: 700, color: "text.primary", mb: 0.5 }}
                     >
                       {item.label}
                     </Typography>

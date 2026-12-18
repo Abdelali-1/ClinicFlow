@@ -15,25 +15,26 @@ export default function PageHeader({
       sx={{
         position: "relative",
         overflow: "hidden",
-        bgcolor: "#0A2540",
-        color: "#FFFFFF",
-        pt: { xs: 5, md: 7 },
-        pb: { xs: 6, md: 8 },
-        borderBottom: "1px solid rgba(255,255,255,0.08)",
+        bgcolor: "brand.sage",
+        color: "text.primary",
+        pt: { xs: 4.5, md: 6.5 },
+        pb: { xs: 5.5, md: 7.5 },
+        borderBottom: "1px solid",
+        borderColor: "divider",
       }}
     >
-      {/* Subtle architectural radial accents */}
+      {/* Subtle SGH sage & mint organic radial accents */}
       <Box
         aria-hidden
         sx={{
           position: "absolute",
           top: -120,
-          right: -80,
-          width: 420,
-          height: 420,
+          right: -70,
+          width: 400,
+          height: 400,
           borderRadius: "50%",
           background:
-            "radial-gradient(circle, rgba(11,99,206,0.28) 0%, rgba(11,99,206,0) 70%)",
+            "radial-gradient(circle, rgba(0,150,57,0.14) 0%, rgba(0,150,57,0) 70%)",
           pointerEvents: "none",
         }}
       />
@@ -42,12 +43,12 @@ export default function PageHeader({
         sx={{
           position: "absolute",
           bottom: -140,
-          left: "10%",
+          left: "8%",
           width: 340,
           height: 340,
           borderRadius: "50%",
           background:
-            "radial-gradient(circle, rgba(13,124,107,0.22) 0%, rgba(13,124,107,0) 70%)",
+            "radial-gradient(circle, rgba(7,80,86,0.12) 0%, rgba(7,80,86,0) 70%)",
           pointerEvents: "none",
         }}
       />
@@ -55,19 +56,24 @@ export default function PageHeader({
       <Container maxWidth="lg" sx={{ position: "relative" }}>
         {breadcrumbLabel && (
           <Breadcrumbs
-            separator={<NavigateNextIcon fontSize="small" sx={{ color: "rgba(255,255,255,0.45)" }} />}
+            separator={
+              <NavigateNextIcon
+                fontSize="small"
+                sx={{ color: "rgba(7,80,86,0.55)" }}
+              />
+            }
             aria-label="Fil d'Ariane"
-            sx={{ mb: 2.5 }}
+            sx={{ mb: 2.25 }}
           >
             <Link
               component={RouterLink}
               to="/"
               underline="hover"
-              sx={{ color: "rgba(255,255,255,0.72)", fontSize: 13, fontWeight: 500 }}
+              sx={{ color: "secondary.main", fontSize: 13, fontWeight: 600 }}
             >
               Accueil
             </Link>
-            <Typography sx={{ color: "#FFFFFF", fontSize: 13, fontWeight: 600 }}>
+            <Typography sx={{ color: "text.primary", fontSize: 13, fontWeight: 700 }}>
               {breadcrumbLabel}
             </Typography>
           </Breadcrumbs>
@@ -92,9 +98,9 @@ export default function PageHeader({
                 <Typography
                   variant="overline"
                   sx={{
-                    color: "#7CC4FA",
+                    color: "secondary.main",
                     display: "block",
-                    mb: 1,
+                    mb: 0.75,
                     letterSpacing: "0.14em",
                   }}
                 >
@@ -104,9 +110,9 @@ export default function PageHeader({
               <Typography
                 variant="h1"
                 sx={{
-                  fontSize: { xs: 34, sm: 44, md: 52 },
-                  color: "#FFFFFF",
-                  mb: description ? 2 : 0,
+                  fontSize: { xs: 34, sm: 44, md: 50 },
+                  color: "text.primary",
+                  mb: description ? 1.75 : 0,
                 }}
               >
                 {title}
@@ -115,7 +121,7 @@ export default function PageHeader({
                 <Typography
                   sx={{
                     fontSize: { xs: 16, md: 18 },
-                    color: "rgba(255,255,255,0.8)",
+                    color: "#334749",
                     lineHeight: 1.65,
                   }}
                 >

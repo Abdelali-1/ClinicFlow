@@ -57,9 +57,7 @@ export default function Doctors() {
             size="large"
             endIcon={<ArrowForwardIcon />}
             sx={{
-              bgcolor: "#FFFFFF",
-              color: "#0A2540",
-              "&:hover": { bgcolor: "#EBF3FE", color: "#0A2540" },
+              px: 3,
             }}
           >
             Demander un rendez-vous
@@ -91,7 +89,7 @@ export default function Doctors() {
                   fontSize: { xs: 26, md: 32 },
                   mt: 0.75,
                   mb: 1.5,
-                  color: "#0A2540",
+                  color: "text.primary",
                 }}
               >
                 Un suivi concerté entre praticiens
@@ -186,7 +184,7 @@ export default function Doctors() {
                       {doc.initials}
                     </Avatar>
                     <Box>
-                      <Typography variant="h5" sx={{ color: "#0A2540" }}>
+                      <Typography variant="h5" sx={{ color: "text.primary" }}>
                         {doc.name}
                       </Typography>
                       <Typography
@@ -255,7 +253,7 @@ export default function Doctors() {
                           key={lang}
                           label={lang}
                           size="small"
-                          sx={{ bgcolor: "#F1F5F9" }}
+                          sx={{ bgcolor: "brand.subtleSurface" }}
                         />
                       ))}
                     </Box>

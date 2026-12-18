@@ -97,7 +97,7 @@ function SectionTitle({ n, title, subtitle }) {
         {n}
       </Box>
       <Box>
-        <Typography variant="h5" sx={{ color: "#0A2540" }}>
+        <Typography variant="h5" sx={{ color: "text.primary" }}>
           {title}
         </Typography>
         {subtitle && (
@@ -385,7 +385,7 @@ export default function Booking() {
                   p: 2.5,
                   mb: 3,
                   borderRadius: 3,
-                  bgcolor: "#F6F8FB",
+                  bgcolor: "background.default",
                   border: "1px solid",
                   borderColor: errors.time ? "error.main" : "divider",
                   outline: "none",
@@ -400,7 +400,7 @@ export default function Booking() {
                   }}
                 >
                   <Typography
-                    sx={{ fontWeight: 700, fontSize: 14.5, color: "#0A2540" }}
+                    sx={{ fontWeight: 700, fontSize: 14.5, color: "text.primary" }}
                   >
                     Créneau horaire souhaité *
                   </Typography>
@@ -460,13 +460,11 @@ export default function Booking() {
                                 }}
                                 sx={{
                                   minWidth: 74,
-                                  bgcolor: selected
-                                    ? "primary.main"
-                                    : "#FFFFFF",
+                                  background: selected ? undefined : "#FFFFFF",
                                   borderColor: selected
                                     ? "primary.main"
                                     : "divider",
-                                  color: selected ? "#FFFFFF" : "#0A2540",
+                                  color: selected ? "#FFFFFF" : "text.primary",
                                 }}
                               >
                                 {slot}
@@ -512,13 +510,11 @@ export default function Booking() {
                                 }}
                                 sx={{
                                   minWidth: 74,
-                                  bgcolor: selected
-                                    ? "primary.main"
-                                    : "#FFFFFF",
+                                  background: selected ? undefined : "#FFFFFF",
                                   borderColor: selected
                                     ? "primary.main"
                                     : "divider",
-                                  color: selected ? "#FFFFFF" : "#0A2540",
+                                  color: selected ? "#FFFFFF" : "text.primary",
                                 }}
                               >
                                 {slot}
@@ -681,7 +677,7 @@ export default function Booking() {
               <Typography variant="overline" sx={{ color: "primary.main" }}>
                 Récapitulatif
               </Typography>
-              <Typography variant="h5" sx={{ color: "#0A2540", mb: 2.5 }}>
+              <Typography variant="h5" sx={{ color: "text.primary", mb: 2.5 }}>
                 Votre demande
               </Typography>
 
@@ -700,7 +696,7 @@ export default function Booking() {
                     >
                       Date souhaitée
                     </Typography>
-                    <Typography sx={{ fontWeight: 700, color: "#0A2540" }}>
+                    <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
                       {values.date || "Non sélectionnée"}
                     </Typography>
                   </Box>
@@ -720,7 +716,7 @@ export default function Booking() {
                     >
                       Créneau horaire
                     </Typography>
-                    <Typography sx={{ fontWeight: 700, color: "#0A2540" }}>
+                    <Typography sx={{ fontWeight: 700, color: "text.primary" }}>
                       {values.time || "À choisir"}
                     </Typography>
                   </Box>
@@ -736,7 +732,7 @@ export default function Booking() {
                   >
                     Motif
                   </Typography>
-                  <Typography sx={{ fontWeight: 600, color: "#0A2540" }}>
+                  <Typography sx={{ fontWeight: 600, color: "text.primary" }}>
                     {values.reason || "Non précisé"}
                   </Typography>
                 </Box>
@@ -747,7 +743,7 @@ export default function Booking() {
                   mt: 3,
                   p: 2,
                   borderRadius: 2.5,
-                  bgcolor: "#EBF3FE",
+                  bgcolor: "primary.light",
                   display: "flex",
                   gap: 1.25,
                 }}
@@ -756,7 +752,7 @@ export default function Booking() {
                   sx={{ color: "primary.main", fontSize: 20, mt: 0.2 }}
                 />
                 <Typography
-                  sx={{ fontSize: 13, color: "#0A2540", lineHeight: 1.55 }}
+                  sx={{ fontSize: 13, color: "text.primary", lineHeight: 1.55 }}
                 >
                   <strong>Rappel :</strong> présentez votre CIN à l’accueil le
                   jour du rendez-vous.
@@ -768,7 +764,7 @@ export default function Booking() {
               sx={{
                 p: 3.5,
                 borderRadius: 4,
-                bgcolor: "#0A2540",
+                background: (t) => t.palette.brand.midnightGradient,
                 color: "#FFFFFF",
               }}
             >
@@ -776,7 +772,7 @@ export default function Booking() {
                 sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}
               >
                 <VerifiedUserOutlinedIcon
-                  sx={{ color: "#7CC4FA", fontSize: 20 }}
+                  sx={{ color: "brand.sky", fontSize: 20 }}
                 />
                 <Typography variant="h6">Horaires & Assistance</Typography>
               </Box>
@@ -835,7 +831,7 @@ export default function Booking() {
                 to="/guide-patient"
                 size="small"
                 fullWidth
-                sx={{ mt: 1, color: "#93C5FD" }}
+                sx={{ mt: 1, color: "brand.skySoft" }}
               >
                 Consulter le guide patient
               </Button>

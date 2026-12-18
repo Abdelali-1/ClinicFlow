@@ -85,9 +85,7 @@ export default function PatientGuide() {
             size="large"
             endIcon={<ArrowForwardIcon />}
             sx={{
-              bgcolor: "#FFFFFF",
-              color: "#0A2540",
-              "&:hover": { bgcolor: "#EBF3FE", color: "#0A2540" },
+              px: 3,
             }}
           >
             Prendre rendez-vous
@@ -140,7 +138,7 @@ export default function PatientGuide() {
                   >
                     <Icon />
                   </Box>
-                  <Typography variant="h6" sx={{ mb: 1.5, color: "#0A2540" }}>
+                  <Typography variant="h6" sx={{ mb: 1.5, color: "text.primary" }}>
                     {group.title}
                   </Typography>
                   <Box
@@ -172,9 +170,9 @@ export default function PatientGuide() {
               mb: 7,
               p: 2.5,
               borderRadius: 3,
-              bgcolor: "#EBF3FE",
-              color: "#0A2540",
-              border: "1px solid rgba(11,99,206,0.22)",
+              bgcolor: "primary.light",
+              color: "text.primary",
+              border: "1px solid rgba(0,150,57,0.22)",
               "& .MuiAlert-icon": { color: "primary.main" },
             }}
           >
@@ -235,7 +233,7 @@ export default function PatientGuide() {
                     sx={{ px: 3, py: 1 }}
                   >
                     <Typography
-                      sx={{ fontWeight: 700, color: "#0A2540", fontSize: 15.5 }}
+                      sx={{ fontWeight: 700, color: "text.primary", fontSize: 15.5 }}
                     >
                       {faq.question}
                     </Typography>

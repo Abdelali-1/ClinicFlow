@@ -12,7 +12,7 @@ function FooterColumn({ title, children }) {
       <Typography
         variant="overline"
         sx={{
-          color: "#7CC4FA",
+          color: "brand.sky",
           fontWeight: 700,
           letterSpacing: "0.12em",
           display: "block",
@@ -43,7 +43,7 @@ export default function Footer() {
     <Box
       component="footer"
       sx={{
-        bgcolor: "#0A2540",
+        background: (t) => t.palette.brand.midnightGradient,
         color: "#FFFFFF",
         mt: { xs: 8, md: 12 },
         borderTop: "4px solid",
@@ -77,7 +77,7 @@ export default function Footer() {
                 >
                   ClinicFlow
                 </Typography>
-                <Typography sx={{ fontSize: 11, color: "#7CC4FA", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: 11, color: "brand.sky", letterSpacing: "0.08em", textTransform: "uppercase" }}>
                   {CLINIC_INFO.tagline}
                 </Typography>
               </Box>
@@ -102,7 +102,7 @@ export default function Footer() {
                 color: "rgba(255,255,255,0.85)",
               }}
             >
-              <VerifiedUserOutlinedIcon sx={{ fontSize: 16, color: "#34D399" }} />
+              <VerifiedUserOutlinedIcon sx={{ fontSize: 16, color: "brand.sky" }} />
               Confidentialité médicale garantie
             </Box>
           </Box>
@@ -142,11 +142,11 @@ export default function Footer() {
 
           <FooterColumn title="Accueil & Horaires">
             <Link href={CLINIC_INFO.phoneHref} sx={{ ...footerLinkSx, fontWeight: 700, color: "#FFFFFF" }}>
-              <PhoneOutlinedIcon sx={{ fontSize: 16, color: "#7CC4FA" }} />
+              <PhoneOutlinedIcon sx={{ fontSize: 16, color: "brand.sky" }} />
               {CLINIC_INFO.phoneDisplay}
             </Link>
             <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.75 }}>
-              <PlaceOutlinedIcon sx={{ fontSize: 16, color: "#7CC4FA", mt: 0.25 }} />
+              <PlaceOutlinedIcon sx={{ fontSize: 16, color: "brand.sky", mt: 0.25 }} />
               <span>{CLINIC_INFO.city}</span>
             </Box>
             <Box sx={{ pt: 0.5, display: "grid", gap: 0.4, fontSize: 13, color: "rgba(255,255,255,0.68)" }}>

@@ -4,14 +4,14 @@ html {
 
 body {
   margin: 0;
-  background-color: #F6F8FB;
-  color: #0A2540;
+  background-color: #FAFAFA;
+  color: #212529;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* Smooth focus visibility for accessibility */
 :focus-visible {
-  outline: 2px solid #0B63CE;
+  outline: 2px solid #009639;
   outline-offset: 2px;
 }

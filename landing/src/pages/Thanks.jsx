@@ -45,7 +45,7 @@ export default function Thanks() {
               cx="36"
               cy="36"
               r="32"
-              stroke="#0D7C6B"
+              stroke="#009639"
               strokeWidth="4"
               initial={{ pathLength: 0 }}
               animate={{ pathLength: 1 }}
@@ -53,7 +53,7 @@ export default function Thanks() {
             />
             <motion.path
               d="M22 37l10 10 18-20"
-              stroke="#0D7C6B"
+              stroke="#009639"
               strokeWidth="4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -67,7 +67,7 @@ export default function Thanks() {
         <Typography variant="overline" sx={{ color: "secondary.main", display: "block", mt: 2.5 }}>
           Demande enregistrée
         </Typography>
-        <Typography variant="h2" sx={{ fontSize: { xs: 30, md: 38 }, mt: 0.5, mb: 1.5, color: "#0A2540" }}>
+        <Typography variant="h2" sx={{ fontSize: { xs: 30, md: 38 }, mt: 0.5, mb: 1.5, color: "text.primary" }}>
           Merci pour votre confiance
         </Typography>
         <Typography color="text.secondary" sx={{ fontSize: 16, lineHeight: 1.7, mb: 3.5 }}>
@@ -79,7 +79,7 @@ export default function Thanks() {
             textAlign: "left",
             p: 2.5,
             borderRadius: 3,
-            bgcolor: "#F6F8FB",
+            bgcolor: "background.default",
             border: "1px solid",
             borderColor: "divider",
             display: "grid",
@@ -90,7 +90,7 @@ export default function Thanks() {
           {NEXT_STEPS.map((step) => (
             <Box key={step} sx={{ display: "flex", alignItems: "flex-start", gap: 1.25 }}>
               <CheckCircleOutlineRoundedIcon sx={{ color: "secondary.main", fontSize: 20, mt: 0.2, flexShrink: 0 }} />
-              <Typography sx={{ fontSize: 14, color: "#0A2540" }}>{step}</Typography>
+              <Typography sx={{ fontSize: 14, color: "text.primary" }}>{step}</Typography>
             </Box>
           ))}
         </Box>
