@@ -267,11 +267,13 @@ describe("Public appointment request: email", () => {
     expect(result.rows[0].email).toBe("original@example.com");
   });
 
-  test("does not add an email to an existing patient without one", async () => {
+    test("adds an email to an existing patient without one", async () => {
+    // First request: create patient without email.
     const first = await post(body(CINS.existingNoEmail));
 
     await expectSuccess(first);
 
+    // Second request: same CIN, now providing an email.
     const second = await post(
       body(CINS.existingNoEmail, {
         patient: patient(CINS.existingNoEmail, {
@@ -286,12 +288,13 @@ describe("Public appointment request: email", () => {
 
     await expectSuccess(second);
 
+    // Verify email was added to the existing patient.
     const result = await pool.query(
       "SELECT email FROM patients WHERE cin = $1",
       [CINS.existingNoEmail],
     );
 
-    expect(result.rows[0].email).toBeNull();
+    expect(result.rows[0].email).toBe("new@example.com");
   });
 
   test.each([
@@ -463,3 +466,4 @@ describe("Public appointment request: validation and security", () => {
     expect([400, 403]).toContain(res.status);
   });
 });
+

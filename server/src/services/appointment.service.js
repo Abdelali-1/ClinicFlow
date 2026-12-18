@@ -1,7 +1,7 @@
 import { query, withTransaction } from "../config/db.js";
 import { AppError } from "../utils/AppErrors.js";
 import { sendAppointmentEmail } from "./email.service.js";
-
+import { emitToStaff } from '../realtime/index.js';
 // --------------------------------------------------
 // Shared SELECT
 // --------------------------------------------------
@@ -128,6 +128,7 @@ export async function create(d, userId) {
   });
 
   return getById(appointmentId);
+  emitToStaff('appointment:created', { id, source: 'staff' });
 }
 
 
@@ -280,9 +281,11 @@ export async function updateStatus(id, status) {
     sendAppointmentEmail(id, result.notificationType).catch((error) => {
       console.error("[EMAIL] Appointment notification failed:", error.message);
     });
+  emitToStaff('appointment:status', { id, status }); 
   }
-
-  return result.appointment;
+   
+  return result.appointment;  
+  
 }
 
 // --------------------------------------------------

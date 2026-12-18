@@ -42,7 +42,6 @@ const shell = (clinic, title, body) => `<!doctype html>
 export function buildEmail(type, { clinic, name, phone, date, reason, link }) {
   const d = fmtDate(date);
   const t = fmtTime(date);
-
   if (type === "admin_new_request") {
     const rows = [
       ["Patient", name],
@@ -62,7 +61,7 @@ export function buildEmail(type, { clinic, name, phone, date, reason, link }) {
         clinic,
         "Nouvelle demande de rendez-vous",
         `<p>Une demande vient d’arriver depuis le site.</p><table cellpadding="0" cellspacing="0">${table}</table>
-         <p style="margin-top:20px"><a href="${esc(link)}" style="background:#0b63ce;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Ouvrir les rendez-vous</a></p>`,
+         <p style="margin-top:20px"><a href="https://clinicflow-admin-1tb.pages.dev" style="background:#0b63ce;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Ouvrir les rendez-vous</a></p>`,
       ),
       text: `Nouvelle demande de rendez-vous\n\nPatient : ${name}\nTéléphone : ${phone}\nDate souhaitée : ${d} à ${t}\nMotif : ${reason}\n\n${link}`,
     };

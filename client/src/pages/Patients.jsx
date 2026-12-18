@@ -36,6 +36,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import SearchIcon from "@mui/icons-material/Search";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import { useRealtimeEvent } from "../realtime/RealtimeContext.jsx";
 
 export default function Patients() {
   const [openTooltipId, setOpenTooltipId] = useState(null);
@@ -98,6 +99,8 @@ export default function Patients() {
     }
   }, [search, page]);
 
+  useRealtimeEvent("patient:changed", load);
+  
   useEffect(() => {
     const t = setTimeout(() => {
       load();

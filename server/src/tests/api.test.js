@@ -385,6 +385,7 @@ describe("Appointments: 30-minute rule for different patients", () => {
   });
 });
 
+
 /* ------------------------------------------------------------------ */
 /* APPOINTMENT STATUS */
 /* ------------------------------------------------------------------ */
@@ -493,6 +494,26 @@ describe("Appointment status transitions", () => {
   });
 });
 
+describe('Dashboard charts', () => {
+  test('charts need a token', async () => {
+    expect((await request(app).get('/api/dashboard/charts')).status).toBe(401);
+  });
+
+  test('charts have the expected shape', async () => {
+    const res = await request(app).get('/api/dashboard/charts').set(asStaff());
+    expect(res.status).toBe(200);
+    expect(res.body.daily).toHaveLength(14);
+    expect(res.body.patientsPerMonth).toHaveLength(6);
+    for (const k of ['pending', 'confirmed', 'cancelled']) expect(typeof res.body.byStatus[k]).toBe('number');
+    for (const k of ['online', 'staff']) expect(typeof res.body.bySource[k]).toBe('number');
+    expect(typeof res.body.pendingOnline).toBe('number');
+  });
+
+  test('charts contain no personal data', async () => {
+    const res = await request(app).get('/api/dashboard/charts').set(asStaff());
+    expect(JSON.stringify(res.body)).not.toMatch(/phone|email|cin|fullName/i);
+  });
+});
 /* ------------------------------------------------------------------ */
 /* PATIENT SOFT DELETE */
 /* ------------------------------------------------------------------ */
@@ -606,6 +627,7 @@ describe("Patients: soft delete", () => {
 
     createdPatientIds.add(result.body.patient.id);
   });
+  
 });
 
 // Retrieve the CIN of an existing patient for the duplicate-CIN test.
