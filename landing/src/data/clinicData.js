@@ -7,11 +7,43 @@ export const CLINIC_INFO = {
   tagline: "Centre Médical Pluridisciplinaire",
   city: "Casablanca, Maroc",
   address: "Boulevard d'Anfa, Quartier Racine · Casablanca, Maroc",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Boulevard+d'Anfa+Quartier+Racine+Casablanca+Maroc",
   phoneDisplay: "07 21 26 07 70",
   phoneHref: "tel:+212721260770",
   email: "accueil@clinicflow.ma",
   responseDelay: "Confirmation sous 24 h ouvrées",
   bookingTime: "2 minutes",
+};
+
+export const MEDICAL_CLINIC_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "MedicalClinic",
+  name: "ClinicFlow - Centre Médical Pluridisciplinaire",
+  description:
+    "Centre médical à Casablanca proposant consultation générale, pédiatrie, analyses et prélèvements, vaccination et suivi des maladies chroniques.",
+  telephone: "+212721260770",
+  email: "accueil@clinicflow.ma",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Boulevard d'Anfa, Quartier Racine",
+    addressLocality: "Casablanca",
+    addressCountry: "MA",
+  },
+  medicalSpecialty: ["PrimaryCare", "Pediatric", "LaboratoryScience"],
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "09:00",
+      closes: "18:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Saturday"],
+      opens: "09:00",
+      closes: "13:00",
+    },
+  ],
 };
 
 export const OPENING_HOURS = [

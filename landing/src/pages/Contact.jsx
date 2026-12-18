@@ -13,13 +13,20 @@ import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PageHeader from "../components/PageHeader.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import Reveal from "../components/Reveal.jsx";
-import { CLINIC_INFO, OPENING_HOURS } from "../data/clinicData.js";
+import { CLINIC_INFO, MEDICAL_CLINIC_SCHEMA, OPENING_HOURS } from "../data/clinicData.js";
 
 export default function Contact() {
   return (
     <>
+      <PageMeta
+        title="Contact, Horaires & Accès"
+        description="Contactez ClinicFlow à Casablanca par téléphone au 07 21 26 07 70 ou retrouvez nos horaires d'ouverture et notre adresse."
+        schema={MEDICAL_CLINIC_SCHEMA}
+      />
       <PageHeader
         eyebrow="Accueil & Orientation"
         breadcrumbLabel="Contact"
@@ -138,16 +145,31 @@ export default function Contact() {
                 </Box>
               </Box>
 
-              <Button
-                component={RouterLink}
-                to="/rendez-vous"
-                variant="contained"
-                size="large"
-                fullWidth
-                endIcon={<ArrowForwardIcon />}
-              >
-                Demander un rendez-vous en ligne
-              </Button>
+              <Box sx={{ display: "grid", gap: 1.5 }}>
+                <Button
+                  component={RouterLink}
+                  to="/rendez-vous"
+                  variant="contained"
+                  size="large"
+                  fullWidth
+                  endIcon={<ArrowForwardIcon />}
+                >
+                  Demander un rendez-vous en ligne
+                </Button>
+                <Button
+                  component="a"
+                  href={CLINIC_INFO.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="outlined"
+                  size="large"
+                  fullWidth
+                  startIcon={<PlaceOutlinedIcon />}
+                  endIcon={<OpenInNewRoundedIcon fontSize="small" />}
+                >
+                  Ouvrir dans Google Maps
+                </Button>
+              </Box>
             </Card>
 
             {/* Opening Hours Card */}

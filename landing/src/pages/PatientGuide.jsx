@@ -17,8 +17,22 @@ import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import PageHeader from "../components/PageHeader.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import Reveal from "../components/Reveal.jsx";
 import { CLINIC_INFO, PATIENT_FAQS } from "../data/clinicData.js";
+
+const FAQ_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: PATIENT_FAQS.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: faq.answer,
+    },
+  })),
+};
 
 const CHECKLIST = [
   {
@@ -53,6 +67,11 @@ const CHECKLIST = [
 export default function PatientGuide() {
   return (
     <>
+      <PageMeta
+        title="Guide du Patient & Questions Fréquentes"
+        description="Préparez votre consultation chez ClinicFlow à Casablanca : pièces à apporter (CIN), confirmation sous 24h, urgences et réponses aux questions fréquentes."
+        schema={FAQ_SCHEMA}
+      />
       <PageHeader
         eyebrow="Informations pratiques"
         breadcrumbLabel="Guide patient"

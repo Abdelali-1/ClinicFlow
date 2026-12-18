@@ -4,6 +4,7 @@ import { Box, Button, Card, Container, Divider, Typography } from "@mui/material
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
+import PageMeta from "../components/PageMeta.jsx";
 import { CLINIC_INFO } from "../data/clinicData.js";
 
 const NEXT_STEPS = [
@@ -15,6 +16,11 @@ const NEXT_STEPS = [
 export default function Thanks() {
   return (
     <Container maxWidth="sm" sx={{ py: { xs: 7, md: 11 } }}>
+      <PageMeta
+        title="Demande envoyée"
+        description="Confirmation de réception de votre demande de rendez-vous chez ClinicFlow."
+        noindex
+      />
       <Card
         component={motion.div}
         initial={{ opacity: 0, y: 18 }}

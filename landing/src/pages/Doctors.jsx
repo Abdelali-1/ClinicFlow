@@ -16,6 +16,7 @@ import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import TranslateOutlinedIcon from "@mui/icons-material/TranslateOutlined";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import PageHeader from "../components/PageHeader.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import Reveal from "../components/Reveal.jsx";
 import { MEDICAL_TEAM } from "../data/clinicData.js";
 
@@ -39,6 +40,10 @@ export default function Doctors() {
 
   return (
     <>
+      <PageMeta
+        title="Équipe Médicale & Praticiens"
+        description="Rencontrez l'équipe médicale pluridisciplinaire de ClinicFlow à Casablanca : médecins généralistes, pédiatres, spécialistes des maladies chroniques et biologie."
+      />
       <PageHeader
         eyebrow="Corps médical"
         breadcrumbLabel="Équipe médicale"

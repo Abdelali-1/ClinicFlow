@@ -23,8 +23,10 @@ import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import Reveal from "../components/Reveal.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import {
   CLINIC_INFO,
+  MEDICAL_CLINIC_SCHEMA,
   MEDICAL_TEAM,
   OPENING_HOURS,
   PATIENT_STEPS,
@@ -83,6 +85,11 @@ export default function Home() {
 
   return (
     <>
+      <PageMeta
+        title="Accueil · Centre Médical Pluridisciplinaire"
+        description="Prenez rendez-vous en ligne chez ClinicFlow à Casablanca : médecine générale, pédiatrie, analyses, vaccination et suivi des maladies chroniques."
+        schema={MEDICAL_CLINIC_SCHEMA}
+      />
       {/* 1. EDITORIAL CLINICAL HERO (Mayo Clinic inspired) */}
       <Box
         sx={{
@@ -572,7 +579,7 @@ export default function Home() {
                     </Box>
                     <Button
                       component={RouterLink}
-                      to={`/rendez-vous?motif=${encodeURIComponent(service.bookingReason)}`}
+                      to={`/rendez-vous`}
                       size="small"
                       endIcon={<ArrowForwardIcon sx={{ fontSize: 15 }} />}
                       sx={{ fontWeight: 700, px: 1 }}

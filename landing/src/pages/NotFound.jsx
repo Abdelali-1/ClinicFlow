@@ -2,6 +2,7 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Card, Container, Typography } from "@mui/material";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import PageMeta from "../components/PageMeta.jsx";
 
 export default function NotFound() {
   return (
@@ -15,6 +16,11 @@ export default function NotFound() {
         py: 8,
       }}
     >
+      <PageMeta
+        title="Page introuvable"
+        description="La page demandée n'existe pas sur ClinicFlow."
+        noindex
+      />
       <Card
         sx={{
           width: "100%",

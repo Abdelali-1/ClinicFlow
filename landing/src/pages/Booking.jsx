@@ -25,6 +25,7 @@ import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import PageHeader from "../components/PageHeader.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import {
   bookingSchema,
   getAvailableSlots,
@@ -221,6 +222,10 @@ export default function Booking() {
 
   return (
     <>
+      <PageMeta
+        title="Prendre Rendez-vous en Ligne"
+        description="Demandez votre rendez-vous médical en ligne chez ClinicFlow à Casablanca en 2 minutes. Confirmation rapide sous 24 heures ouvrées."
+      />
       <PageHeader
         eyebrow="Rendez-vous en ligne"
         breadcrumbLabel="Prendre rendez-vous"

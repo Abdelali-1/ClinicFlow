@@ -9,8 +9,9 @@ import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import PageHeader from "../components/PageHeader.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import Reveal from "../components/Reveal.jsx";
-import { CLINIC_INFO, QUALITY_METRICS } from "../data/clinicData.js";
+import { CLINIC_INFO, MEDICAL_CLINIC_SCHEMA, QUALITY_METRICS } from "../data/clinicData.js";
 
 const VALUES = [
   {
@@ -57,6 +58,11 @@ const INFO_CARDS = [
 export default function About() {
   return (
     <>
+      <PageMeta
+        title="À Propos & Engagements"
+        description="Découvrez ClinicFlow à Casablanca : notre mission médicale, nos engagements d'écoute et de rigueur, et nos coordonnées."
+        schema={MEDICAL_CLINIC_SCHEMA}
+      />
       <PageHeader
         eyebrow="Notre établissement"
         breadcrumbLabel="À propos"

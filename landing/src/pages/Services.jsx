@@ -18,6 +18,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ClearRoundedIcon from "@mui/icons-material/ClearRounded";
 import PageHeader from "../components/PageHeader.jsx";
+import PageMeta from "../components/PageMeta.jsx";
 import Reveal from "../components/Reveal.jsx";
 import { SERVICES_CATALOG } from "../data/clinicData.js";
 import { getServiceIcon } from "../data/serviceIcons.js";
@@ -60,6 +61,10 @@ export default function Services() {
 
   return (
     <>
+      <PageMeta
+        title="Soins & Services Médicaux"
+        description="Découvrez nos pôles médicaux à Casablanca : consultation générale, pédiatrie, analyses et prélèvements, vaccination et suivi des maladies chroniques."
+      />
       <PageHeader
         eyebrow="Soins & Spécialités"
         breadcrumbLabel="Soins & Services"
