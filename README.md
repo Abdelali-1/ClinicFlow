@@ -77,3 +77,12 @@ neon init -y --org-id org-withered-poetry-48336465 --project-id restless-cherry-
 neon env pull --service postgres
 set "DATABASE_URL=postgresql://neondb_owner:YOUR_NEW_PASSWORD@ep-fancy-art-bjc7k90y.c-3.eu-west-2.aws.neon.tech/ClinicFLow?sslmode=verify-full"
 node -e "const u=new URL(process.env.DATABASE_URL); console.log(u.host, u.pathname, 'pw length', u.password.length)"
+
+# add signal R
+
+cd server
+npm i socket.io
+npm i -D socket.io-client
+
+cd client
+npm i socket.io-client recharts

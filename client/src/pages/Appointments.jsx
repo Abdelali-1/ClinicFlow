@@ -1,7 +1,7 @@
 import { useCallback, useState, useEffect, useRef } from "react";
 import api, { errMsg } from "../api/client.js";
 import { useNavigate } from "react-router-dom";
-
+import { useRealtimeEvent } from "../realtime/RealtimeContext.jsx";
 import {
   Snackbar,
   Box,
@@ -217,7 +217,8 @@ export default function Appointments() {
     },
     [filters],
   );
-
+  useRealtimeEvent(["appointment:created", "appointment:status"], load);
+  
   useEffect(() => {
     load();
   }, [load]);
