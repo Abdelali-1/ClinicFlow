@@ -8,7 +8,7 @@ import dashbaordRoutes from './routes/dashboard.routes.js';
 import publicRoutes from './routes/public.route.js';
 import { notFound,errorHandler } from './middleware/error.js';
 import { allowed, requiredAllowedOrigin } from './middleware/origin.js';
-
+import realtimeRoutes from './routes/realtime.routes.js';
 const app = express();
 
 app.set('trust proxy', 1);
@@ -50,6 +50,7 @@ app.use('/api/patients', patientRoute);
 app.use('/api/appointments', appointmentRoute);
 app.use('/api/dashboard', dashbaordRoutes);
 app.use('/api/public',publicRoutes);
+app.use('/api/realtime', realtimeRoutes);  
 
 app.use(notFound);
 app.use(errorHandler);

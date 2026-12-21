@@ -196,8 +196,7 @@ export default function Appointments() {
         const { data } = await api.get("/appointments", {
           params: {
             date: filters.date || undefined,
-            status: filters.status || undefined,
-            _ts: Date.now(),
+            status: filters.status || undefined
           },
         });
 
@@ -234,8 +233,7 @@ export default function Appointments() {
       try {
         const { data } = await api.get("/patients", {
           params: {
-            limit: 100,
-            _ts: Date.now(),
+            limit: 100
           },
         });
 

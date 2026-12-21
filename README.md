@@ -86,3 +86,20 @@ npm i -D socket.io-client
 
 cd client
 npm i socket.io-client recharts
+
+# cloudflares live data
+
+mkdir realtime-worker
+cd realtime-worker
+mkdir src
+npm init -y
+npm i jose
+npm i -D wrangler
+
+# generate token 
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+npx wrangler secret put TICKET_SECRET 
+npx wrangler secret put BROADCAST_SECRET 
+npx wrangler login
+npx wrangler dev 

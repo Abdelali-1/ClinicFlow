@@ -79,8 +79,7 @@ export default function Patients() {
         params: {
           search: search || undefined,
           page,
-          limit: 10,
-          _ts: Date.now(),
+          limit: 10
         },
       });
 

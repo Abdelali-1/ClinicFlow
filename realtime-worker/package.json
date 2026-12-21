@@ -1,0 +1,15 @@
+{
+  "name": "clinicflow-realtime",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "ws": "^8.23.4"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  }
+}

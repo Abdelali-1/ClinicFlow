@@ -1,7 +1,7 @@
 import { query, withTransaction } from "../config/db.js";
 import { AppError } from "../utils/AppErrors.js";
 import { sendAppointmentEmail } from "./email.service.js";
-import { emitToStaff } from '../realtime/index.js';
+import { emitToStaff } from "../realtime/index.js";
 // --------------------------------------------------
 // Shared SELECT
 // --------------------------------------------------
@@ -58,7 +58,6 @@ export async function getById(id) {
 // Create appointment
 // --------------------------------------------------
 
-
 export async function create(d, userId) {
   const date = d.appointmentDate.toISOString();
 
@@ -82,21 +81,11 @@ export async function create(d, userId) {
         VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING id
       `,
-      [
-        d.patientId,
-        date,
-        d.status,
-        d.reason,
-        d.notes ?? null,
-        userId,
-      ],
+      [d.patientId, date, d.status, d.reason, d.notes ?? null, userId],
     );
 
     if (!rows[0]) {
-      throw new AppError(
-        500,
-        "Échec de la création du rendez-vous.",
-      );
+      throw new AppError(500, "Échec de la création du rendez-vous.");
     }
 
     const id = rows[0].id;
@@ -123,14 +112,15 @@ export async function create(d, userId) {
         [d.patientId, id, date],
       );
     }
-
     return id;
   });
 
+  await emitToStaff("appointment:created", {
+    id: appointmentId,
+    source: "staff",
+  });
   return getById(appointmentId);
-  emitToStaff('appointment:created', { id, source: 'staff' });
 }
-
 
 // --------------------------------------------------
 // List appointments
@@ -281,11 +271,9 @@ export async function updateStatus(id, status) {
     sendAppointmentEmail(id, result.notificationType).catch((error) => {
       console.error("[EMAIL] Appointment notification failed:", error.message);
     });
-  emitToStaff('appointment:status', { id, status }); 
   }
-   
-  return result.appointment;  
-  
+  await emitToStaff("appointment:status", { id, status });
+  return result.appointment;
 }
 
 // --------------------------------------------------

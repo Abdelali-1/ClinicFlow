@@ -1,0 +1,15 @@
+name = "clinicflow-realtime"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+# exact addresses of the backoffice, no trailing slash, separated by commas
+ALLOWED_ORIGINS= "https://clinicflow-admin-1tb.pages.dev"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

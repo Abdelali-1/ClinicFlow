@@ -74,8 +74,7 @@ export default function PatientDetails() {
           api.get(`/patients/${id}`),
           api.get("/appointments", {
             params: {
-              patientId: id,
-              _ts: Date.now(),
+              patientId: id
             },
           }),
         ]);

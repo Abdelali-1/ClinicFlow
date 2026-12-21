@@ -31,11 +31,6 @@ export const appointmentSchema = z.object({
 }).strict();
 
 export const listAppointmentQuery = z.object({
-    _ts: z.coerce.number()
-        .int("Le paramètre de cache doit être un entier.")
-        .positive("Le paramètre de cache doit être positif.")
-        .optional(),
-
     date: z.string()
         .regex(/^\d{4}-\d{2}-\d{2}$/, "La date doit respecter le format AAAA-MM-JJ.")
         .optional(),

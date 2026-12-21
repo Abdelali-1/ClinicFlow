@@ -16,8 +16,7 @@ api.interceptors.request.use((cfg) => {
 
     if (cfg.method?.toLowerCase() === 'get') {
         cfg.params = {
-            ...(cfg.params || {}),
-            _ts: Date.now() * 1000 + (cacheBuster++ % 1000),
+            ...(cfg.params || {})
         };
         cfg.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
         cfg.headers.Pragma = 'no-cache';

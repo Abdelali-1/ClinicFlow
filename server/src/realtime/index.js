@@ -1,62 +1,123 @@
-import { Server } from "socket.io";
-import jwt from "jsonwebtoken";
+
 import { env } from "../config/env.js";
+import * as socketio from "./socketio.provider.js";
+import * as worker from "./worker.provider.js";
 
-let io = null;
+const PROVIDERS = {
+  socketio,
+  worker,
+};
 
-export function initRealtime(httpServer) {
-  io = new Server(httpServer, {
-    cors: { origin: [env.clientUrl], methods: ["GET", "POST"] }, // the landing page never connects
-    maxHttpBufferSize: 10_000,
-  });
+const EVENTS = new Set([
+  "appointment:created",
+  "appointment:status",
+  "patient:changed",
+]);
 
-  // only logged-in staff can connect
-  io.use((socket, next) => {
-    try {
-      const token = socket.handshake.auth?.token;
-      if (!token) return next(new Error("unauthorized"));
-      const p = jwt.verify(token, env.jwtSecret);
-      socket.data.userId = p.sub;
-      socket.data.exp = p.exp;
-      next();
-    } catch {
-      next(new Error("unauthorized"));
+// Tests always use Socket.IO.
+// Production uses the provider configured in environment variables.
+const getActiveProvider = () => {
+  if (process.env.NODE_ENV === "test") {
+    return socketio;
+  }
+
+  return PROVIDERS[env.realtimeProvider] ?? null;
+};
+
+const getProviderName = () => {
+  if (process.env.NODE_ENV === "test") {
+    return "socketio";
+  }
+
+  return env.realtimeProvider;
+};
+
+export function cleanPayload(payload = {}) {
+  const out = {};
+
+  for (const key of ["id", "status", "source"]) {
+    if (
+      typeof payload[key] === "string" &&
+      payload[key].length <= 64
+    ) {
+      out[key] = payload[key];
     }
-  });
+  }
 
-  io.on("connection", async (socket) => {
-    const room = `user:${socket.data.userId}`;
-
-    // at most 5 simultaneous connections per user
-    const open = await io.in(room).fetchSockets();
-    if (open.length >= 5) return socket.disconnect(true);
-
-    socket.join(room);
-    socket.join("staff");
-
-    // close the connection when the token expires
-    const ms = Math.max(0, socket.data.exp * 1000 - Date.now());
-    const timer = setTimeout(
-      () => socket.disconnect(true),
-      Math.min(ms, 2 ** 31 - 1),
-    );
-    socket.on("disconnect", () => clearTimeout(timer));
-    // no socket.on(...) for client events: the clients cannot send anything to the others
-  });
-
-  return io;
+  return out;
 }
 
-// no-op when the realtime server is not started (tests, scripts)
-export const emitToStaff = (event, payload = {}) =>
-  io?.to("staff").emit(event, payload);
+export function initRealtime(httpServer) {
+  const provider = getActiveProvider();
 
-export const closeRealtime = () =>
-  new Promise((resolve) =>
-    io
-      ? io.close(() => {
-          io = null;
-          resolve();
-        })
-      : resolve(),
+  if (!provider) {
+    console.warn(
+      "[realtime] No active provider:",
+      getProviderName(),
+    );
+    return false;
+  }
+
+  provider.init?.(httpServer);
+
+  console.log(
+    "[realtime] Initialized:",
+    getProviderName(),
   );
+
+  return true;
+}
+
+export async function emitToStaff(event, payload = {}) {
+  console.log("[realtime] Requested:", event);
+
+  const provider = getActiveProvider();
+
+  if (!provider) {
+    console.warn("[realtime] No active provider");
+    return false;
+  }
+
+  if (!EVENTS.has(event)) {
+    console.warn("[realtime] Invalid event:", event);
+    return false;
+  }
+
+  const clean = cleanPayload(payload);
+
+  try {
+    console.log("[realtime] Provider started:", getProviderName());
+
+    const result = await provider.emit(event, clean);
+
+    console.log("[realtime] Provider finished:", {
+      event,
+      result,
+    });
+
+    return result !== false;
+  } catch (error) {
+    console.error("[realtime] Provider threw:", {
+      event,
+      name: error?.name,
+      message: error?.message,
+    });
+
+    return false;
+  }
+}
+
+export async function closeRealtime() {
+  const provider = getActiveProvider();
+
+  if (!provider?.close) {
+    return;
+  }
+
+  await provider.close();
+
+  console.log(
+    "[realtime] Closed:",
+    getProviderName(),
+  );
+}

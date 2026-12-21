@@ -19,6 +19,10 @@ export const env = {
     mailFromName: process.env.MAIL_FROM_NAME || 'ClinicFlow',
     adminNotifyEmails: (process.env.ADMIN_NOTIFY_EMAIL || '').split(',').map((s) => s.trim()).filter(Boolean),
     clinicName: process.env.CLINIC_NAME || 'ClinicFlow',
+    realtimeProvider: process.env.REALTIME_PROVIDER || 'off',   // 'socketio' | 'worker' | 'off'
+    realtimeUrl: (process.env.REALTIME_URL || '').replace(/\/$/, ''),
+    realtimeTicketSecret: process.env.TICKET_SECRET,
+    realtimeBroadcastSecret: process.env.BROADCAST_SECRET,
 }
 
 if(!env.databaseUrl || !env.jwtSecret){
