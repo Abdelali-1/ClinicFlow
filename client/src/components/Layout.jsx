@@ -3,9 +3,26 @@ import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 
 import {
-  AppBar, Toolbar, Typography, Button, Box, Drawer, List, ListItemButton,
-  ListItemIcon, ListItemText, IconButton, Avatar, Divider, Dialog, DialogTitle,
-  DialogContent, DialogContentText, DialogActions, useMediaQuery, useTheme,
+  AppBar,
+  Toolbar,
+  Typography,
+  Button,
+  Box,
+  Drawer,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  IconButton,
+  Avatar,
+  Divider,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 
 import MenuIcon from "@mui/icons-material/Menu";
@@ -39,13 +56,34 @@ export default function Layout({ children }) {
   };
 
   const sidebar = (
-    <Box sx={{ width: DRAWER_WIDTH, height: "100%", display: "flex", flexDirection: "column", bgcolor: "#fff" }}>
+    <Box
+      sx={{
+        width: DRAWER_WIDTH,
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        bgcolor: "#fff",
+      }}
+    >
       {/* logo */}
-      <Box sx={{ height: 72, px: 3, display: "flex", alignItems: "center", gap: 1.25 }}>
+      <Box
+        sx={{
+          height: 72,
+          px: 3,
+          display: "flex",
+          alignItems: "center",
+          gap: 1.25,
+        }}
+      >
         <Box
           sx={{
-            width: 36, height: 36, borderRadius: 2, bgcolor: "primary.main", color: "#fff",
-            display: "grid", placeItems: "center",
+            width: 36,
+            height: 36,
+            borderRadius: 2,
+            bgcolor: "primary.main",
+            color: "#fff",
+            display: "grid",
+            placeItems: "center",
           }}
         >
           <Box
@@ -55,7 +93,10 @@ export default function Layout({ children }) {
             sx={{ width: 36, height: 36, borderRadius: 2 }}
           />
         </Box>
-        <Typography variant="h5" sx={{ color: "text.primary", fontWeight: 800 }}>
+        <Typography
+          variant="h5"
+          sx={{ color: "text.primary", fontWeight: 800 }}
+        >
           ClinicFlow
         </Typography>
       </Box>
@@ -86,7 +127,10 @@ export default function Layout({ children }) {
             }}
           >
             <ListItemIcon sx={{ minWidth: 42 }}>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.label} slotProps={{ primary: { fontWeight: 700 } }} />
+            <ListItemText
+              primary={item.label}
+              slotProps={{ primary: { fontWeight: 700 } }}
+            />
           </ListItemButton>
         ))}
       </List>
@@ -96,16 +140,27 @@ export default function Layout({ children }) {
       {/* user card */}
       <Box
         sx={{
-          m: 2, p: 1.75, borderRadius: 3, bgcolor: "#F3F5FB",
-          border: "1px solid", borderColor: "divider",
-          display: "flex", alignItems: "center", gap: 1.5,
+          m: 2,
+          p: 1.75,
+          borderRadius: 3,
+          bgcolor: "#F3F5FB",
+          border: "1px solid",
+          borderColor: "divider",
+          display: "flex",
+          alignItems: "center",
+          gap: 1.5,
         }}
       >
-        <Avatar sx={{ bgcolor: "primary.main", color: "#fff", fontWeight: 800 }}>
+        <Avatar
+          sx={{ bgcolor: "primary.main", color: "#fff", fontWeight: 800 }}
+        >
           {user?.fullName?.[0]?.toUpperCase()}
         </Avatar>
         <Box sx={{ minWidth: 0 }}>
-          <Typography noWrap sx={{ color: "text.primary", fontWeight: 700, fontSize: 14 }}>
+          <Typography
+            noWrap
+            sx={{ color: "text.primary", fontWeight: 700, fontSize: 14 }}
+          >
             {user?.fullName}
           </Typography>
           <Typography noWrap sx={{ color: "text.secondary", fontSize: 12 }}>
@@ -117,7 +172,16 @@ export default function Layout({ children }) {
   );
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh" }}>
+    <Box
+      sx={{
+        display: "flex",
+        minHeight: "100vh",
+        width: "100%",
+        maxWidth: "100%",
+        overflowX: "hidden",
+        boxSizing: "border-box",
+      }}
+    >
       {/* TOP BAR */}
       <AppBar
         position="fixed"
@@ -136,7 +200,11 @@ export default function Layout({ children }) {
       >
         <Toolbar sx={{ minHeight: 72 }}>
           {isMobile && (
-            <IconButton onClick={() => setMobileOpen((prev) => !prev)} edge="start" sx={{ mr: 1.5 }}>
+            <IconButton
+              onClick={() => setMobileOpen((prev) => !prev)}
+              edge="start"
+              sx={{ mr: 1.5 }}
+            >
               <MenuIcon />
             </IconButton>
           )}
@@ -148,7 +216,10 @@ export default function Layout({ children }) {
             color="inherit"
             startIcon={<LogoutIcon />}
             onClick={() => setLogoutOpen(true)}
-            sx={{ "& .MuiButton-startIcon": { mr: isMobile ? 0 : 1 }, minWidth: isMobile ? 44 : undefined }}
+            sx={{
+              "& .MuiButton-startIcon": { mr: isMobile ? 0 : 1 },
+              minWidth: isMobile ? 44 : undefined,
+            }}
           >
             {!isMobile && "Déconnexion"}
           </Button>
@@ -161,8 +232,14 @@ export default function Layout({ children }) {
           variant="permanent"
           sx={{
             width: DRAWER_WIDTH,
+            minWidth: DRAWER_WIDTH,
             flexShrink: 0,
-            "& .MuiDrawer-paper": { width: DRAWER_WIDTH, boxSizing: "border-box", bgcolor: "#fff" },
+            "& .MuiDrawer-paper": {
+              width: DRAWER_WIDTH,
+              boxSizing: "border-box",
+              bgcolor: "#fff",
+              overflowX: "hidden",
+            },
           }}
         >
           {sidebar}
@@ -183,7 +260,10 @@ export default function Layout({ children }) {
       )}
 
       {/* CONTENT */}
-      <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, mt: 9, minWidth: 0 }}>
+      <Box
+        component="main"
+        sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, mt: 9, minWidth: 0 }}
+      >
         {children}
       </Box>
 
@@ -195,11 +275,19 @@ export default function Layout({ children }) {
         fullWidth
         aria-labelledby="logout-title"
       >
-        <DialogTitle id="logout-title" sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        <DialogTitle
+          id="logout-title"
+          sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
+        >
           <Box
             sx={{
-              width: 40, height: 40, borderRadius: 2, bgcolor: "error.light", color: "error.main",
-              display: "grid", placeItems: "center",
+              width: 40,
+              height: 40,
+              borderRadius: 2,
+              bgcolor: "error.light",
+              color: "error.main",
+              display: "grid",
+              placeItems: "center",
             }}
           >
             <LogoutIcon />
@@ -209,15 +297,25 @@ export default function Layout({ children }) {
 
         <DialogContent>
           <DialogContentText>
-            Vous allez quitter votre session. Vous devrez vous reconnecter pour accéder à ClinicFlow.
+            Vous allez quitter votre session. Vous devrez vous reconnecter pour
+            accéder à ClinicFlow.
           </DialogContentText>
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button onClick={() => setLogoutOpen(false)} color="inherit" variant="outlined">
+          <Button
+            onClick={() => setLogoutOpen(false)}
+            color="inherit"
+            variant="outlined"
+          >
             Annuler
           </Button>
-          <Button onClick={confirmLogout} color="error" variant="contained" autoFocus>
+          <Button
+            onClick={confirmLogout}
+            color="error"
+            variant="contained"
+            autoFocus
+          >
             Se déconnecter
           </Button>
         </DialogActions>
