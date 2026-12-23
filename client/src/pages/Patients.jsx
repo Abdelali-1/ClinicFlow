@@ -79,7 +79,7 @@ export default function Patients() {
         params: {
           search: search || undefined,
           page,
-          limit: 10
+          limit: 10,
         },
       });
 
@@ -99,7 +99,7 @@ export default function Patients() {
   }, [search, page]);
 
   useRealtimeEvent("patient:changed", load);
-  
+
   useEffect(() => {
     const t = setTimeout(() => {
       load();
@@ -136,15 +136,39 @@ export default function Patients() {
     <Box>
       <Stack
         direction="row"
-        sx={{ mb: 3, justifyContent: "space-between", alignItems: "center" }}
+        sx={{
+          mb: { xs: 2, sm: 3 },
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 1,
+        }}
       >
-        <Typography variant="h4" fontWeight="bold">
-          patients {data.total}
+        <Typography
+          variant="h4"
+          fontWeight="bold"
+          sx={{
+            fontSize: { xs: "1.25rem", sm: "1.5rem", md: "2.125rem" },
+            whiteSpace: "nowrap",
+          }}
+        >
+          Patients {data.total}
         </Typography>
+
         <Button
           variant="contained"
+          size="small"
           startIcon={<AddIcon />}
           onClick={() => setEditing({})}
+          sx={{
+            fontSize: { xs: "0.7rem", sm: "0.875rem" },
+            px: { xs: 1, sm: 2 },
+            py: { xs: 0.75, sm: 1 },
+            minWidth: "auto",
+            whiteSpace: "nowrap",
+            "& .MuiButton-startIcon": {
+              mr: { xs: 0.5, sm: 1 },
+            },
+          }}
         >
           Ajouter un patient
         </Button>
